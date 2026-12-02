@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+
+<html data-bs-theme="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Model Predictive Control | AROC</title>
+<meta content="AROC team, Technische Universität München" name="author"/>
+<meta content="AROC toolbox: verified controller synthesis, model predictive control, motion planning, and safe terminal regions." name="description"/>
+<meta content="AROC, controller synthesis, reachability analysis, MATLAB, model predictive control" name="keywords"/>
+<link href="../../data/images/ArocLogo-icon.png" rel="icon" type="image/x-icon"/>
+<!-- Compatibility Mode -->
+<meta content="ie=edge" http-equiv="X-UA-Compatible"/>
+<!-- Font Newsreader-->
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader@4.5.10/index.min.css " rel="stylesheet"/>
+<!-- Bootstrap css-->
+<link crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" rel="stylesheet"/>
+<link href="../../styles/css.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+<!-- Timeline -->
+<link href="../../styles/timeline.css" rel="stylesheet"/>
+<!-- MathJax -->
+<script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+<link href="../../styles/refresh.css?v=bc991cb593" rel="stylesheet"/><link href="../../styles/cora-theme.css?v=0b8a6a88e5" rel="stylesheet"/></head>
+<body>
+<a class="skip-link" href="#model-predictive-control">Skip to main content</a><nav aria-label="Main navigation" class="navbar bg-dark navbar-expand-lg fixed-top" data-bs-theme="dark"><div class="container-fluid">
+<a aria-label="AROC home" class="navbar-brand" href="../../index.html"><img alt="AROC" decoding="async" height="61" loading="lazy" src="../../data/images/ArocLogo-icon.png" width="63"/></a>
+<button aria-controls="navbarToggler" aria-expanded="false" aria-label="Toggle navigation" class="navbar-toggler" data-bs-target="#navbarToggler" data-bs-toggle="collapse" type="button"><span class="navbar-toggler-icon"></span></button>
+<div class="collapse navbar-collapse" id="navbarToggler"><ul class="navbar-nav me-auto"><li class="nav-item dropdown"><a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Features</a><ul class="dropdown-menu"><li><a class="dropdown-item" href="../../index.html#features">Features overview</a></li><li><hr class="dropdown-divider"/></li><li><a class="dropdown-item" href="../../pages/motion-primitive-based-control/index.html">Motion Primitive Based Control</a></li><li><a aria-current="page" class="dropdown-item active" href="../../pages/model-predictive-control/index.html">Model Predictive Control</a></li><li><a class="dropdown-item" href="../../pages/motion-planning/index.html">Motion Planning</a></li><li><a class="dropdown-item" href="../../pages/safe-terminal-regions/index.html">Safe Terminal Regions</a></li><li><a class="dropdown-item" href="../../pages/conformant-synthesis/index.html">Conformant Synthesis</a></li></ul></li>
+<li class="nav-item"><a class="nav-link" href="../../index.html#get-started">Get Started</a></li><li class="nav-item"><a class="nav-link" href="../../index.html#examples">Examples</a></li><li class="nav-item"><a class="nav-link" href="../../index.html#videos">Videos</a></li><li class="nav-item"><a class="nav-link" href="../../index.html#contact">Contact</a></li></ul>
+<ul class="navbar-nav"><li class="nav-item"><a class="nav-link" href="https://github.com/TUMcps/AROC"><i aria-hidden="true" class="bi bi-github"></i>GitHub</a></li><li class="nav-item"><a class="nav-link" href="../../manual/index.html"><i aria-hidden="true" class="bi bi-file-earmark-text-fill"></i>Manual</a></li><li class="nav-item"><a class="nav-link" href="../../pages/publications/index.html"><i aria-hidden="true" class="bi bi-journal-text"></i>Publications</a></li><li class="nav-item"><a class="nav-link" href="../../pages/archive/index.html"><i aria-hidden="true" class="bi bi-archive-fill"></i>Archive</a></li></ul></div></div></nav>
+<main class="container method-page" id="model-predictive-control" tabindex="-1"><nav aria-label="Breadcrumb" class="method-trail"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../index.html#features">Features</a></li><li aria-current="page" class="breadcrumb-item active">Model Predictive Control</li></ol></nav>
+<div class="method-intro">
+<div class="feature-intro">
+<h1>Model Predictive Control</h1>
+<p>Reachset model predictive control (MPC) steers a nonlinear system toward a terminal region around the desired operating point under bounded disturbances and measurement errors.</p>
+<p><a href="../lin-sys-mpc/index.html">Model predictive control for linear systems</a></p>
+</div>
+</div>
+<nav aria-labelledby="example-index-title" class="method-index">
+<p class="example-index-label" id="example-index-title">On this page</p>
+<div class="method-index-links">
+<ul aria-label="Theory and methods" class="list-inline mb-0">
+<li class="list-inline-item"><a href="#method-theory-title">Theory</a></li>
+<li class="list-inline-item"><a href="#core-equations">Tracking law and reachable-set checks</a></li>
+</ul>
+<ul aria-label="Examples" class="list-inline example-index mb-0">
+<li class="list-inline-item"><a href="#animation">Nonlinear system</a></li>
+<li class="list-inline-item"><a href="#stirredtankreactor">Stirred tank reactor</a></li>
+</ul>
+</div>
+</nav>
+<section aria-labelledby="method-theory-title" class="method-theory">
+<h2 id="method-theory-title">Online verification of a tracking controller</h2>
+<p>Starting from a measured state, AROC predicts where the system can be at the end of the computation period under the active controller. It plans a piecewise constant reference input with tightened state and input constraints. Linear quadratic regulation along the reference trajectory supplies the tracking feedback.</p>
+<p>AROC propagates reachable sets from the predicted states to check the candidate against the original constraints and verify arrival in the terminal region. A contraction condition ensures progress toward that region. AROC continues with the active plan if a candidate fails these checks or, in real-time mode, misses the computation deadline.</p>
+<h3 id="core-equations">Tracking law and reachable-set checks</h3>
+<figure class="method-equation">
+<div class="equation-display">
+<math display="block">
+<msub><mi>u</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo>
+<mo>=</mo><msub><mi>u</mi><mi>ref</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mi>K</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo>
+<mo stretchy="false">(</mo><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>x</mi><mi>ref</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo>
+</math>
+</div>
+<p><math><msub><mi>u</mi><mi>c</mi></msub></math> is the control input, <math><msub><mi>u</mi><mi>ref</mi></msub></math> is the planned reference input, and <math><mi>K</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math> is the feedback gain. The feedback corrects the difference between the measured state <math><mover accent="true"><mi>x</mi><mo>^</mo></mover></math> and the reference state <math><msub><mi>x</mi><mi>ref</mi></msub></math> at time <math><mi>t</mi></math>.</p>
+<figcaption><a href="../../data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=24">AROC Manual, Eq. (12)</a></figcaption>
+</figure>
+<figure class="method-equation">
+<div class="equation-display">
+<math display="block">
+<mover accent="true"><mi>X</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo>+</mo><mi>τ</mi><mo>|</mo><mi>t</mi><mo stretchy="false">)</mo><mo>⊆</mo><mi>𝒳</mi><mo>,</mo>
+<mspace width="1em"></mspace>
+<mover accent="true"><mi>X</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo>+</mo><msub><mi>t</mi><mi>N</mi></msub><mo>|</mo><mi>t</mi><mo stretchy="false">)</mo><mo>⊆</mo><mi>Φ</mi>
+</math>
+</div>
+<p><math><mi>t</mi></math> is the planning time and <math><mi>τ</mi></math> is the time elapsed from that point. The set <math><mover accent="true"><mi>X</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo>+</mo><mi>τ</mi><mo>|</mo><mi>t</mi><mo stretchy="false">)</mo></math> bounds the states reachable at <math><mi>t</mi><mo>+</mo><mi>τ</mi></math> under the candidate plan. The first inclusion checks the state constraint set <math><mi>𝒳</mi></math> from the end of the computation period to the end of the horizon. At horizon length <math><msub><mi>t</mi><mi>N</mi></msub></math>, the final set must lie in the tightened terminal set <math><mi>Φ</mi></math>. Input limits and contraction are checked separately.</p>
+<figcaption><a href="https://mediatum.ub.tum.de/doc/1454141/411080880765.pdf#page=5">Schürmann et al. (2018), Eqs. (14) and (16)</a></figcaption>
+</figure>
+<p class="method-sources"><a href="../../data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=24">AROC Manual §2.2.1</a> · <a href="https://doi.org/10.1109/CDC.2018.8619781">Schürmann, Kochdumper, and Althoff (2018)</a></p>
+</section>
+<section aria-labelledby="example-title" class="method-example" id="animation">
+<h2 id="example-title">Nonlinear system example</h2>
+<p>The benchmark has two states and one input. A cubic term <math><mo>−</mo><mn>0.25</mn><msubsup><mi>x</mi><mn>2</mn><mn>3</mn></msubsup></math> appears in the second differential equation, which also includes a bounded additive disturbance. The MATLAB benchmark converts the rates from minutes to seconds for simulation. <a href="../../data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=44">AROC Manual §6.5</a></p>
+<div class="example-content"><div class="example-visual"><div class="example-visual-pin"><h3 class="example-visual-heading">Animation</h3><div class="result-animation example-player" data-animation-note="animation-note-animation" data-autoplay="true" data-source="../../data/animations/example_reachsetMPC_artificialSystem1.json?v=13b07a6c2a33"><img alt="Nonlinear system example" loading="lazy" src="../../data/animations/example_reachsetMPC_artificialSystem1-poster.svg?v=ca0ee8bba37a"/><div class="animation-legend animation-poster-legend"><span><i aria-hidden="true" style="background:#b3b3b3"></i>Reachable tube</span><span><i aria-hidden="true" style="background:rgba(0,0,255,.2);box-shadow:inset 0 0 0 .5px #0000ff"></i>Time-point reachable sets</span><span><i aria-hidden="true" style="background:rgba(100,182,100,.8)"></i>Terminal region</span><span><i aria-hidden="true" style="background:#ff0000"></i>Simulated trajectory</span></div></div>
+<p class="example-animation-note" id="animation-note-animation"><strong>In the animation.</strong> The orange curve shows one simulation of the two-state nonlinear system under the applied tracking law. The blue sets bound the states reachable at the displayed times, and the green set is the terminal region.</p></div>
+</div><div class="example-code"><div class="example-code-header"><div class="example-code-toolbar"><h3>MATLAB code</h3><div class="example-code-actions"><button class="btn btn-sm btn-outline-secondary copy-matlab-code" hidden="" type="button">Copy code</button><button aria-controls="matlab-code-animation" aria-expanded="false" class="btn btn-sm btn-outline-secondary expand-matlab-code" hidden="" type="button">Expand code</button><p class="example-source"><a download="example_reachsetMPC_artificialSystem1.m" href="../../data/results/full-suite/example_reachsetMPC_artificialSystem1/source.m?v=aa25447767be">Download .m</a></p></div></div><span class="copy-status" role="status"></span></div><pre aria-label="MATLAB source code" id="matlab-code-animation" tabindex="0"><code><span class="matlab-line" data-line="1"><span class="matlab-comment">% This script demonstrates the Reachset Model Predictive Control algorithm</span></span>
+<span class="matlab-line" data-line="2"><span class="matlab-comment">% for the artificial system benchmark</span></span>
+<span class="matlab-line" data-line="3"></span>
+<span class="matlab-line" data-line="4"><span class="matlab-comment">% load benchmark parameter</span></span>
+<span class="matlab-line" data-line="5">Param = param_artificialSystem();</span>
+<span class="matlab-line" data-line="6"></span>
+<span class="matlab-line" data-line="7"><span class="matlab-comment">% define algorithm settings</span></span>
+<span class="matlab-line" data-line="8">Opts = [];</span>
+<span class="matlab-line" data-line="9"></span>
+<span class="matlab-line" data-line="10">Opts.N =&#32;<span class="matlab-number">15</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% number of time steps</span></span>
+<span class="matlab-line" data-line="11">Opts.reachSteps =&#32;<span class="matlab-number">10</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% number of reachability steps</span></span>
+<span class="matlab-line" data-line="12">Opts.tOpt =&#32;<span class="matlab-number">90</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% final time for optimization horizon</span></span>
+<span class="matlab-line" data-line="13">Opts.Q =&#32;<span class="matlab-builtin">diag</span>([<span class="matlab-number">3</span>,<span class="matlab-number">3</span>]);&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% state weighting matrix&#32;&#32;</span></span>
+<span class="matlab-line" data-line="14">Opts.R =&#32;<span class="matlab-number">0.1</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% input weighting matrix</span></span>
+<span class="matlab-line" data-line="15">Opts.Qlqr =&#32;<span class="matlab-builtin">diag</span>([<span class="matlab-number">10</span>;<span class="matlab-number">10</span>]);&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% state weighting matrix (feedback control)</span></span>
+<span class="matlab-line" data-line="16">Opts.Rlqr =&#32;<span class="matlab-number">0.2</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% input weighting matrix (feedback control)</span></span>
+<span class="matlab-line" data-line="17">Opts.scale =&#32;<span class="matlab-number">0.75</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% scaling factor for tightend input set</span></span>
+<span class="matlab-line" data-line="18">Opts.tComp =&#32;<span class="matlab-number">2.5</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% allocated computation time</span></span>
+<span class="matlab-line" data-line="19">Opts.alpha =&#32;<span class="matlab-number">0.1</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% contraction rate</span></span>
+<span class="matlab-line" data-line="20">Opts.maxIter =&#32;<span class="matlab-number">12</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% max number of iterations for opt. control</span></span>
+<span class="matlab-line" data-line="21"></span>
+<span class="matlab-line" data-line="22"><span class="matlab-comment">% terminal region (see Sec.5 in Yu et al. (2013): "Tube MPC scheme based on&#32;</span></span>
+<span class="matlab-line" data-line="23"><span class="matlab-comment">% robust control invariant set with application to Lipschitz nonlinear&#32;</span></span>
+<span class="matlab-line" data-line="24"><span class="matlab-comment">% systems", Systems &amp; Control Letters)</span></span>
+<span class="matlab-line" data-line="25"></span>
+<span class="matlab-line" data-line="26">E =&#32;<span class="matlab-builtin">ellipsoid</span>(<span class="matlab-builtin">inv</span>([<span class="matlab-number">7.9997</span> -<span class="matlab-number">12.2019</span>; -<span class="matlab-number">12.2019</span>&#32;<span class="matlab-number">27.0777</span>]./<span class="matlab-number">10</span>));</span>
+<span class="matlab-line" data-line="27">Z = zonotope(E,<span class="matlab-string">'inner:norm_bnd'</span>,<span class="matlab-number">10</span>);</span>
+<span class="matlab-line" data-line="28"></span>
+<span class="matlab-line" data-line="29">Opts.termReg = polytope(Z);</span>
+<span class="matlab-line" data-line="30"></span>
+<span class="matlab-line" data-line="31"><span class="matlab-comment">% execute reachset model predictive control algorithm</span></span>
+<span class="matlab-line" data-line="32">res = reachsetMPC(<span class="matlab-string">'artificialSystem'</span>,Param,Opts);</span>
+<span class="matlab-line" data-line="33"></span>
+<span class="matlab-line" data-line="34"><span class="matlab-comment">% visualization</span></span>
+<span class="matlab-line" data-line="35"><span class="matlab-builtin">figure</span>; hold&#32;<span class="matlab-string">on</span>; box&#32;<span class="matlab-string">on</span></span>
+<span class="matlab-line" data-line="36"><span class="matlab-builtin">plot</span>(Opts.termReg,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'FaceColor'</span>,[<span class="matlab-number">100</span>&#32;<span class="matlab-number">182</span>&#32;<span class="matlab-number">100</span>]./<span class="matlab-number">255</span>,<span class="matlab-keyword">...</span></span>
+<span class="matlab-line" data-line="37">&#32;&#32;&#32;&#32;&#32;<span class="matlab-string">'EdgeColor'</span>,<span class="matlab-string">'none'</span>,<span class="matlab-string">'FaceAlpha'</span>,<span class="matlab-number">0.8</span>);</span>
+<span class="matlab-line" data-line="38">plotReach(res,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],[<span class="matlab-number">.7</span>&#32;<span class="matlab-number">.7</span>&#32;<span class="matlab-number">.7</span>]);</span>
+<span class="matlab-line" data-line="39">plotReachTimePoint(res,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'b'</span>);</span>
+<span class="matlab-line" data-line="40">plotSimulation(res,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'r'</span>);</span>
+<span class="matlab-line" data-line="41"><span class="matlab-builtin">xlabel</span>(<span class="matlab-string">'x_1'</span>);&#32;<span class="matlab-builtin">ylabel</span>(<span class="matlab-string">'x_2'</span>);</span>
+<span class="matlab-line" data-line="42"><span class="matlab-builtin">xlim</span>([-<span class="matlab-number">0.6</span>,<span class="matlab-number">0.8</span>]);&#32;<span class="matlab-builtin">ylim</span>([-<span class="matlab-number">0.8</span>,-<span class="matlab-number">0.4</span>]);</span></code></pre></div></div></section>
+<section aria-labelledby="stirred-tank-title" class="method-example" id="stirredtankreactor">
+<h2 id="stirred-tank-title">Stirred tank reactor example</h2>
+<p>The controller regulates the concentration and temperature of a reactor with an exothermic reaction.</p>
+<div class="example-content"><div class="example-visual"><div class="example-visual-pin"><h3 class="example-visual-heading">Animation</h3><div class="result-animation example-player" data-animation-note="animation-note-stirredtankreactor" data-autoplay="true" data-source="../../data/animations/example_reachsetMPC_stirredTankReactor1.json?v=f5576d6f2c02">
+<img alt="Reachable sets and a simulated trajectory in the reactor's concentration and temperature offsets" loading="lazy" src="../../data/animations/example_reachsetMPC_stirredTankReactor1-poster.svg?v=1ceafd107a24"/>
+<div class="animation-legend animation-poster-legend"><span><i aria-hidden="true" style="background:#b3b3b3"></i>Reachable tube</span><span><i aria-hidden="true" style="background:rgba(0,0,255,.2);box-shadow:inset 0 0 0 .5px #0000ff"></i>Time-point reachable sets</span><span><i aria-hidden="true" style="background:rgba(100,182,100,.8)"></i>Terminal region</span><span><i aria-hidden="true" style="background:#ff0000"></i>Simulated trajectory</span></div></div>
+<p class="example-animation-note" id="animation-note-stirredtankreactor"><strong>In the animation.</strong> The axes show the concentration offset <math><msub><mi>C</mi><mi>A</mi></msub><mo>−</mo><mn>0.5</mn></math> and temperature offset <math><mi>T</mi><mo>−</mo><mn>350</mn></math> from equilibrium. The orange curve is a simulated reactor trajectory, the blue sets bound the reachable states, and the green set is the terminal region.</p></div>
+</div><div class="example-code"><div class="example-code-header"><div class="example-code-toolbar"><h3>MATLAB code</h3><div class="example-code-actions"><button class="btn btn-sm btn-outline-secondary copy-matlab-code" hidden="" type="button">Copy code</button><button aria-controls="matlab-code-stirredtankreactor" aria-expanded="false" class="btn btn-sm btn-outline-secondary expand-matlab-code" hidden="" type="button">Expand code</button><p class="example-source"><a download="example_reachsetMPC_stirredTankReactor1.m" href="../../data/results/full-suite/example_reachsetMPC_stirredTankReactor1/source.m?v=5fcdc9c34ff7">Download .m</a></p></div></div><span class="copy-status" role="status"></span></div><pre aria-label="MATLAB source code" id="matlab-code-stirredtankreactor" tabindex="0"><code><span class="matlab-line" data-line="1"><span class="matlab-comment">% This script demonstrates the Reachset Model Predictive Control algorithm</span></span>
+<span class="matlab-line" data-line="2"><span class="matlab-comment">% for the stirred tank reactor benchmark</span></span>
+<span class="matlab-line" data-line="3"></span>
+<span class="matlab-line" data-line="4"><span class="matlab-comment">% load benchmark parameter</span></span>
+<span class="matlab-line" data-line="5">Param = param_stirredTankReactor();</span>
+<span class="matlab-line" data-line="6"></span>
+<span class="matlab-line" data-line="7"><span class="matlab-comment">% define algorithm options</span></span>
+<span class="matlab-line" data-line="8">Opts = [];</span>
+<span class="matlab-line" data-line="9"></span>
+<span class="matlab-line" data-line="10">Opts.N =&#32;<span class="matlab-number">11</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% number of time steps</span></span>
+<span class="matlab-line" data-line="11">Opts.reachSteps =&#32;<span class="matlab-number">1</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% number of reachability steps</span></span>
+<span class="matlab-line" data-line="12">Opts.tOpt =&#32;<span class="matlab-number">19.8</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% final time for optimization horizon</span></span>
+<span class="matlab-line" data-line="13">Opts.Q =&#32;<span class="matlab-builtin">diag</span>([<span class="matlab-number">100</span>,<span class="matlab-number">1</span>]);&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% state weighting matrix&#32;&#32;</span></span>
+<span class="matlab-line" data-line="14">Opts.R =&#32;<span class="matlab-number">1e-12</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% input weighting matrix</span></span>
+<span class="matlab-line" data-line="15">Opts.Qlqr =&#32;<span class="matlab-builtin">diag</span>([<span class="matlab-number">1</span>;<span class="matlab-number">1</span>]);&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% state weighting matrix (feedback control)</span></span>
+<span class="matlab-line" data-line="16">Opts.Rlqr =&#32;<span class="matlab-number">100</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% input weighting matrix (feedback control)</span></span>
+<span class="matlab-line" data-line="17">Opts.scale =&#32;<span class="matlab-number">0.9556</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% scaling factor for tightend input set</span></span>
+<span class="matlab-line" data-line="18">Opts.tComp =&#32;<span class="matlab-number">0.54</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% allocated computation time</span></span>
+<span class="matlab-line" data-line="19">Opts.alpha =&#32;<span class="matlab-number">0.1</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% contraction rate</span></span>
+<span class="matlab-line" data-line="20">Opts.maxIter =&#32;<span class="matlab-number">12</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% max number of iterations for opt. control</span></span>
+<span class="matlab-line" data-line="21"></span>
+<span class="matlab-line" data-line="22"><span class="matlab-comment">% terminal region (see Sec. IV in Schuermann et al. (2018): "Reachset Model&#32;</span></span>
+<span class="matlab-line" data-line="23"><span class="matlab-comment">% Predictive Control for Disturbed Nonlinear Systems", CDC)</span></span>
+<span class="matlab-line" data-line="24">A = [-<span class="matlab-number">1.0000</span>&#32;<span class="matlab-number">0</span>;<span class="matlab-number">1.0000</span>&#32;<span class="matlab-number">0</span>;<span class="matlab-number">30.0000</span> -<span class="matlab-number">1.0000</span>;<span class="matlab-number">66.6526</span> -<span class="matlab-number">4.8603</span>;-<span class="matlab-number">66.6526</span>&#32;<span class="matlab-number">4.8603</span>];</span>
+<span class="matlab-line" data-line="25">b = [<span class="matlab-number">0.3000</span>;<span class="matlab-number">0.0620</span>;<span class="matlab-number">11.8400</span>;<span class="matlab-number">65.0000</span>;<span class="matlab-number">15.0000</span>];</span>
+<span class="matlab-line" data-line="26"></span>
+<span class="matlab-line" data-line="27">Opts.termReg = polytope(A,b);</span>
+<span class="matlab-line" data-line="28"></span>
+<span class="matlab-line" data-line="29"><span class="matlab-comment">% execute model predictive control algorithm</span></span>
+<span class="matlab-line" data-line="30">res = reachsetMPC(<span class="matlab-string">'stirredTankReactor'</span>,Param,Opts);</span>
+<span class="matlab-line" data-line="31"></span>
+<span class="matlab-line" data-line="32"><span class="matlab-comment">% visualization</span></span>
+<span class="matlab-line" data-line="33"><span class="matlab-builtin">figure</span>; hold&#32;<span class="matlab-string">on</span>; box&#32;<span class="matlab-string">on</span></span>
+<span class="matlab-line" data-line="34"><span class="matlab-builtin">plot</span>(Opts.termReg,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'FaceColor'</span>,[<span class="matlab-number">100</span>&#32;<span class="matlab-number">182</span>&#32;<span class="matlab-number">100</span>]./<span class="matlab-number">255</span>,<span class="matlab-keyword">...</span></span>
+<span class="matlab-line" data-line="35">&#32;&#32;&#32;&#32;&#32;<span class="matlab-string">'EdgeColor'</span>,<span class="matlab-string">'none'</span>,<span class="matlab-string">'FaceAlpha'</span>,<span class="matlab-number">0.8</span>);</span>
+<span class="matlab-line" data-line="36">plotReach(res,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],[<span class="matlab-number">.7</span>&#32;<span class="matlab-number">.7</span>&#32;<span class="matlab-number">.7</span>]);</span>
+<span class="matlab-line" data-line="37">plotReachTimePoint(res,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'b'</span>);</span>
+<span class="matlab-line" data-line="38">plotSimulation(res,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'r'</span>);</span>
+<span class="matlab-line" data-line="39"><span class="matlab-builtin">xlabel</span>(<span class="matlab-string">'C_A'</span>);&#32;<span class="matlab-builtin">ylabel</span>(<span class="matlab-string">'T'</span>);</span>
+<span class="matlab-line" data-line="40"><span class="matlab-builtin">xlim</span>([-<span class="matlab-number">0.2</span>,<span class="matlab-number">0.15</span>]);&#32;<span class="matlab-builtin">ylim</span>([-<span class="matlab-number">50</span>,<span class="matlab-number">5</span>]);</span></code></pre></div></div>
+<details class="method-formulation"><summary>Reactor model and parameters</summary>
+<figure>
+<img alt="Visualization of the stirred tank reactor benchmark system" decoding="async" height="925" loading="lazy" src="../../data/images/SirredTankReactor.png" style="width:50%;" width="1225"/>
+<figcaption>Schematic of the stirred tank reactor benchmark.</figcaption>
+</figure>
+<p>The stirred tank reactor dynamics follow <a href="../../data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=43">Section 6.4 of the AROC manual</a>.</p>
+<p style="text-align: center;">
+                \( \dot{x}_1 = \frac{q}{V}(C_{Af} - (x_1 + C_A^{eq})) - k_0 \cdot e^{-E/(R(x_2 + T^{eq}))} \cdot (x_1 + C_A^{eq}) + w_1 \)<br/><br/>
+                \( \dot{x}_2 = \frac{q}{V}(T_f - (x_2 + T^{eq})) - \frac{\Delta H}{\rho \cdot C_p} k_0 \cdot e^{-E/(R(x_2 + T^{eq}))} \cdot (x_1 + C_A^{eq}) + \frac{UA}{V \cdot \rho \cdot C_p} (u + T_c^{eq} - (x_2 + T^{eq})) + w_2 \)
+            </p>
+<p>
+                where the system states are the difference of the concentration of reactant A from the equilibrium point \( x_1 = C_A - C_A^{eq} \) and the difference of the reactor temperature from the equilibrium point \( x_2 = T - T^{eq} \), and the system input is the difference of the cooling stream temperature from the equilibrium point \( u = T_c - T_c^{eq} \).
+            </p>
+<p>The parameters are defined as:</p>
+<ul>
+<li>\( C_A^{eq} = 0.5 \ mol/L \)</li>
+<li>\( T^{eq} = 350 \ K \)</li>
+<li>\( T_c^{eq} = 300 \ K \)</li>
+<li>\( q = 5/3 \ l/s \)</li>
+<li>\( C_{Af} = 1\,\mathrm{mol/L} \)</li>
+<li>\( T_f = 350 \ K \)</li>
+<li>\( V = 100 \ l \)</li>
+<li>\( \rho = 1000 \ g/l \)</li>
+<li>\( C_p = 0.239 \ J/g/K \)</li>
+<li>\( \Delta H = -5 \times 10^4 \ J/mol \)</li>
+<li>\( E/R = 8750 \ K \)</li>
+<li>\( k_0 = \frac{7.2}{60} \times 10^{10} \ s^{-1} \)</li>
+<li>\( UA = \frac{1}{12} \times 10^4 \ J/s/K \)</li>
+</ul>
+<p>In this example, the coolant temperature offset is bounded by \(u \in [-20, 70]\,\mathrm{K}\). The disturbance bounds are \(w_1 \in [-0.1/60,\,0.1/60]\,\mathrm{mol/(L\cdot s)}\) and \(w_2 \in [-2/60,\,2/60]\,\mathrm{K/s}\).</p>
+<p>The simulation starts at the offsets \(x_1(0)=-0.15\,\mathrm{mol/L}\) and \(x_2(0)=-45\,\mathrm{K}\).</p>
+<p>The differential equation describing the stirred tank reactor is implemented in the file <code>/benchmarks/dynamics/stirredTankReactor.m</code>, and the parameters for the system are specified in the file <code>/benchmarks/parameter/param_stirredTankReactor.m</code>. The name of the benchmark is <code>'stirredTankReactor'</code>.</p>
+</details>
+</section>
+<!-- footer -->
+<footer class="site-footer"><p>AROC · Technische Universität München</p><p>Website by Niklas Kochdumper, Yongkuan Zhang, and Wei-Chi Huang. Original template: <a href="https://web.archive.org/web/20191207092242/https://www.os-templates.com/free-basic-html5-templates/basic-73">OS Templates</a>.</p><a href="https://www.tum.de/en/">Technische Universität München</a><p>If you have any suggestions for improving this website, please feel free to contact <a href="mailto:yongkuan.zhang@tum.de">yongkuan.zhang@tum.de</a>.</p></footer></main>
+<!-- Load Bootstrap at the very end -->
+<script crossorigin="anonymous" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!--        const obj = document.getElementById("mpc-svg");-->
+<!--        const src = obj.data;-->
+<!--        obj.data = ""; -->
+<!--        setTimeout(() => {-->
+<!--            obj.data = src;-->
+<!--        }, 20);-->
+<!--    }, 5500);-->
+<!--</script>-->
+<script src="../../scripts/site.js?v=7888ab1f75"></script><script defer="" src="../../scripts/result-animation.js?v=def39af0ef"></script></body>
+</html>

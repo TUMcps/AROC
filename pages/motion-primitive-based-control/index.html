@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+
+<html data-bs-theme="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Motion Primitive Based Control | AROC</title>
+<meta content="AROC team, Technische Universität München" name="author"/>
+<meta content="AROC toolbox: verified controller synthesis, model predictive control, motion planning, and safe terminal regions." name="description"/>
+<meta content="AROC, controller synthesis, reachability analysis, MATLAB, model predictive control" name="keywords"/>
+<link href="../../data/images/ArocLogo-icon.png" rel="icon" type="image/x-icon"/>
+<!-- Compatibility Mode -->
+<meta content="ie=edge" http-equiv="X-UA-Compatible"/>
+<!-- Font Newsreader-->
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader@4.5.10/index.min.css " rel="stylesheet"/>
+<!-- Bootstrap css-->
+<link crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" rel="stylesheet"/>
+<link href="../../styles/css.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+<!-- Timeline -->
+<link href="../../styles/timeline.css" rel="stylesheet"/>
+<link href="../../styles/refresh.css?v=bc991cb593" rel="stylesheet"/><link href="../../styles/cora-theme.css?v=0b8a6a88e5" rel="stylesheet"/></head>
+<body>
+<a class="skip-link" href="#motion-primitive-based-control">Skip to main content</a><nav aria-label="Main navigation" class="navbar bg-dark navbar-expand-lg fixed-top" data-bs-theme="dark"><div class="container-fluid">
+<a aria-label="AROC home" class="navbar-brand" href="../../index.html"><img alt="AROC" decoding="async" height="61" loading="lazy" src="../../data/images/ArocLogo-icon.png" width="63"/></a>
+<button aria-controls="navbarToggler" aria-expanded="false" aria-label="Toggle navigation" class="navbar-toggler" data-bs-target="#navbarToggler" data-bs-toggle="collapse" type="button"><span class="navbar-toggler-icon"></span></button>
+<div class="collapse navbar-collapse" id="navbarToggler"><ul class="navbar-nav me-auto"><li class="nav-item dropdown"><a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Features</a><ul class="dropdown-menu"><li><a class="dropdown-item" href="../../index.html#features">Features overview</a></li><li><hr class="dropdown-divider"/></li><li><a aria-current="page" class="dropdown-item active" href="../../pages/motion-primitive-based-control/index.html">Motion Primitive Based Control</a></li><li><a class="dropdown-item" href="../../pages/model-predictive-control/index.html">Model Predictive Control</a></li><li><a class="dropdown-item" href="../../pages/motion-planning/index.html">Motion Planning</a></li><li><a class="dropdown-item" href="../../pages/safe-terminal-regions/index.html">Safe Terminal Regions</a></li><li><a class="dropdown-item" href="../../pages/conformant-synthesis/index.html">Conformant Synthesis</a></li></ul></li>
+<li class="nav-item"><a class="nav-link" href="../../index.html#get-started">Get Started</a></li><li class="nav-item"><a class="nav-link" href="../../index.html#examples">Examples</a></li><li class="nav-item"><a class="nav-link" href="../../index.html#videos">Videos</a></li><li class="nav-item"><a class="nav-link" href="../../index.html#contact">Contact</a></li></ul>
+<ul class="navbar-nav"><li class="nav-item"><a class="nav-link" href="https://github.com/TUMcps/AROC"><i aria-hidden="true" class="bi bi-github"></i>GitHub</a></li><li class="nav-item"><a class="nav-link" href="../../manual/index.html"><i aria-hidden="true" class="bi bi-file-earmark-text-fill"></i>Manual</a></li><li class="nav-item"><a class="nav-link" href="../../pages/publications/index.html"><i aria-hidden="true" class="bi bi-journal-text"></i>Publications</a></li><li class="nav-item"><a class="nav-link" href="../../pages/archive/index.html"><i aria-hidden="true" class="bi bi-archive-fill"></i>Archive</a></li></ul></div></div></nav>
+<main class="container method-page" id="motion-primitive-based-control" tabindex="-1"><nav aria-label="Breadcrumb" class="method-trail"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../index.html#features">Features</a></li><li aria-current="page" class="breadcrumb-item active">Motion Primitive Based Control</li></ol></nav>
+<div class="method-intro-layout">
+<div class="feature-intro">
+<h1>Motion Primitive Based Control</h1>
+<p>Build a library of short maneuvers, such as vehicle turns, for use in online motion planning.</p>
+</div>
+<div class="method-illustration">
+<img alt="Reachable set for one motion primitive, from its initial set to its final set" class="img-fluid" decoding="async" height="980" loading="lazy" src="../../data/images/MotionPrimitiveBasedControl.png" width="1177"/>
+<p class="method-illustration-note">The schematic shows the evolution from the initial set to the final reachable set of one primitive.</p>
+</div>
+</div>
+<nav aria-labelledby="example-index-title" class="method-index">
+<p class="example-index-label" id="example-index-title">On this page</p>
+<div class="method-index-links">
+<ul aria-label="Theory and methods" class="list-inline mb-0">
+<li class="list-inline-item"><a href="#method-theory-title">Theory</a></li>
+<li class="list-inline-item"><a href="#core-equations">Reach-avoid objective and constraints</a></li>
+<li class="list-inline-item"><a href="#versions">Control methods</a></li>
+</ul>
+<ul aria-label="Examples" class="list-inline example-index mb-0">
+<li class="list-inline-item"><a href="#animation">Car right turn</a></li>
+</ul>
+</div>
+</nav>
+<section aria-labelledby="method-theory-title" class="method-theory">
+<h2 id="method-theory-title">From motion primitives to feasible plans</h2>
+<p>Each maneuver starts from a set of possible states and has a desired final state at a fixed time. AROC synthesizes feedback offline to bring the final reachable set close to that state. Reachability analysis checks the state and input limits over the whole maneuver for the specified model and uncertainty bounds.</p>
+<p>A maneuver automaton connects primitives when the final reachable set of one lies within the initial set of the next. The online planner searches for a sequence whose occupancy sets avoid the obstacles in the scenario.</p>
+<h3 id="core-equations">Reach-avoid objective and constraints</h3>
+<figure class="method-equation">
+<div class="equation-display">
+<math display="block">
+<munder><mo>min</mo><mrow><msub><mi>u</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></munder>
+<mi>ρ</mi><mo stretchy="false">(</mo>
+<msub><mi>ℛ</mi><mrow><msub><mi>u</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mo>⋅</mo><mo stretchy="false">)</mo></mrow></msub><mo stretchy="false">(</mo><msub><mi>t</mi><mi>f</mi></msub><mo stretchy="false">)</mo>
+<mo>,</mo><msub><mi>x</mi><mi>f</mi></msub><mo stretchy="false">)</mo>
+</math>
+</div>
+<p><math><msub><mi>u</mi><mi>c</mi></msub></math> is the feedback law, <math><mi>x</mi></math> is its state argument, and <math><mi>t</mi></math> is elapsed time. <math><msub><mi>ℛ</mi><mrow><msub><mi>u</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mo>⋅</mo><mo stretchy="false">)</mo></mrow></msub><mo stretchy="false">(</mo><msub><mi>t</mi><mi>f</mi></msub><mo stretchy="false">)</mo></math> is the reachable set at the maneuver’s final time <math><msub><mi>t</mi><mi>f</mi></msub></math> under that law. The cost <math><mi>ρ</mi></math> measures how far this set lies from the desired state <math><msub><mi>x</mi><mi>f</mi></msub></math>.</p>
+<figcaption><a href="../../data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=12">AROC Manual, Eq. (7)</a></figcaption>
+</figure>
+<figure class="method-equation">
+<div class="equation-display">
+<math display="block">
+<mtable columnalign="left">
+<mtr><mtd><mi>ℛ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>⊆</mo><mi>𝒳</mi></mtd></mtr>
+<mtr><mtd>
+<msub><mi>u</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>∈</mo><mi>𝒰</mi><mo>,</mo><mspace width="1em"></mspace>
+<mo>∀</mo><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo>∈</mo><mi>ℛ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>⊕</mo><mi>𝒱</mi>
+</mtd></mtr>
+</mtable>
+<mspace width="1.5em"></mspace><mo>∀</mo><mi>t</mi><mo>∈</mo><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><msub><mi>t</mi><mi>f</mi></msub><mo stretchy="false">]</mo>
+</math>
+</div>
+<p><math><mi>ℛ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math> is the reachable state set at time <math><mi>t</mi></math>. <math><mi>𝒳</mi></math> and <math><mi>𝒰</mi></math> are the allowed state and input sets. The Minkowski sum <math><mi>ℛ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>⊕</mo><mi>𝒱</mi></math> adds the admissible measurement errors in <math><mi>𝒱</mi></math> to the reachable states. For every resulting measurement <math><mover accent="true"><mi>x</mi><mo>^</mo></mover></math>, the input <math><msub><mi>u</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo></math> must respect <math><mi>𝒰</mi></math>. Both limits apply from the start to the final time <math><msub><mi>t</mi><mi>f</mi></msub></math>.</p>
+<figcaption><a href="../../data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=10">AROC Manual, Eq. (5) in set notation</a></figcaption>
+</figure>
+<p class="method-sources"><a href="../../data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=12">AROC Manual §2.1 on controller synthesis</a> · <a href="../../data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=30">§3.5 on motion planning</a> · <a href="https://doi.org/10.1145/3447928.3456703">Kochdumper et al., HSCC 2021</a></p>
+</section>
+<!-- Version Section -->
+<!-- ID for navigation reference -->
+<hr id="versions"/>
+<div class="row space-before">
+<div class="col-12">
+<!-- Section title -->
+<h2 id="control-methods-title">Control methods</h2>
+<p>The six methods use the same one-second car right turn to illustrate their respective controllers. Each animation projects its reachable sets and simulated trajectories onto the two position coordinates. The plots scale the axes independently.</p>
+<ul aria-labelledby="control-methods-title" id="control-methods">
+<li><a href="../optimization-based-control/index.html">Optimization-based control</a></li>
+<li><a href="../convex-interpolation-control/index.html">Convex interpolation control</a></li>
+<li><a href="../generator-space-control/index.html">Generator space control</a></li>
+<li><a href="../polynomial-control/index.html">Polynomial control</a></li>
+<li><a href="../combined-control/index.html">Combined control</a></li>
+<li><a href="../safety-net-control/index.html">Safety net control</a></li>
+</ul>
+</div>
+</div><section aria-labelledby="example-title" class="method-example" id="animation">
+<h2 id="example-title">Car right turn with optimization-based control</h2>
+<div class="example-content"><div class="example-visual"><div class="example-visual-pin"><h3 class="example-visual-heading">Animation</h3><div class="result-animation example-player" data-animation-note="animation-note-animation" data-autoplay="true" data-source="../../data/animations/example_optBasedContr_car.json?v=4bf01cc03a3b"><img alt="Car turning example" loading="lazy" src="../../data/animations/example_optBasedContr_car-poster.svg?v=21a1dd30a788"/><div class="animation-legend animation-poster-legend"><span><i aria-hidden="true" style="background:#b3b3b3"></i>Reachable tube</span><span><i aria-hidden="true" style="background:rgba(0,0,255,.2);box-shadow:inset 0 0 0 .5px #0000ff"></i>Time-point reachable sets</span><span><i aria-hidden="true" style="background:#ffffff;box-shadow:inset 0 0 0 .5px #000000"></i>Initial set</span><span><i aria-hidden="true" style="background:#000000"></i>Simulated trajectories</span></div></div>
+<p class="example-animation-note" id="animation-note-animation"><strong>In the animation.</strong> The final blue outline projects the full-state set used in the objective onto the two position coordinates. The preceding outlines show how the reachable positions evolve over the one-second turn. Reachability checks the applicable limits in the full model throughout the maneuver. The orange curves show individual simulated trajectories.</p></div>
+</div><div class="example-code"><div class="example-code-header"><div class="example-code-toolbar"><h3>MATLAB code</h3><div class="example-code-actions"><button class="btn btn-sm btn-outline-secondary copy-matlab-code" hidden="" type="button">Copy code</button><button aria-controls="matlab-code-animation" aria-expanded="false" class="btn btn-sm btn-outline-secondary expand-matlab-code" hidden="" type="button">Expand code</button><p class="example-source"><a download="example_optBasedContr_car.m" href="../../data/results/full-suite/example_optBasedContr_car/source.m?v=4ec9f5dc4b1e">Download .m</a></p></div></div><span class="copy-status" role="status"></span></div><pre aria-label="MATLAB source code" id="matlab-code-animation" tabindex="0"><code><span class="matlab-line" data-line="1"><span class="matlab-comment">% This script demonstrates the control algorithm that is based on the</span></span>
+<span class="matlab-line" data-line="2"><span class="matlab-comment">% optimization over reachable sets for the turn right maneuver of a car</span></span>
+<span class="matlab-line" data-line="3"></span>
+<span class="matlab-line" data-line="4"><span class="matlab-comment">% load benchmark parameter</span></span>
+<span class="matlab-line" data-line="5">Param = param_car();</span>
+<span class="matlab-line" data-line="6"></span>
+<span class="matlab-line" data-line="7"><span class="matlab-comment">% define algorithm options</span></span>
+<span class="matlab-line" data-line="8">Opts = [];</span>
+<span class="matlab-line" data-line="9"></span>
+<span class="matlab-line" data-line="10">Opts.N =&#32;<span class="matlab-number">10</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% number of time steps&#32;&#32;</span></span>
+<span class="matlab-line" data-line="11">Opts.reachSteps =&#32;<span class="matlab-number">12</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% number of reachability steps</span></span>
+<span class="matlab-line" data-line="12">Opts.maxIter =&#32;<span class="matlab-number">250</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% max number of iterations for optimization</span></span>
+<span class="matlab-line" data-line="13">Opts.bound =&#32;<span class="matlab-number">10000</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% diff. bet. upper and lower bound of vars.</span></span>
+<span class="matlab-line" data-line="14">Opts.refTraj.Q =&#32;<span class="matlab-number">10</span>*<span class="matlab-builtin">eye</span>(<span class="matlab-number">4</span>);&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% state weighting matrix (reference traj.)</span></span>
+<span class="matlab-line" data-line="15">Opts.refTraj.R =&#32;<span class="matlab-number">1</span>/<span class="matlab-number">10</span>*<span class="matlab-builtin">eye</span>(<span class="matlab-number">2</span>);&#32;&#32;&#32;<span class="matlab-comment">% input weighting matrix (reference traj.)</span></span>
+<span class="matlab-line" data-line="16"></span>
+<span class="matlab-line" data-line="17"><span class="matlab-comment">% controller synthesis</span></span>
+<span class="matlab-line" data-line="18"><span class="matlab-builtin">clock</span> =&#32;<span class="matlab-builtin">tic</span>;</span>
+<span class="matlab-line" data-line="19">[objContr,res] = optimizationBasedControl(<span class="matlab-string">'car'</span>,Param,Opts);</span>
+<span class="matlab-line" data-line="20">tComp =&#32;<span class="matlab-builtin">toc</span>(<span class="matlab-builtin">clock</span>);</span>
+<span class="matlab-line" data-line="21"></span>
+<span class="matlab-line" data-line="22"><span class="matlab-builtin">disp</span>([<span class="matlab-builtin">newline</span>,<span class="matlab-string">'Computation time: '</span>,<span class="matlab-builtin">num2str</span>(tComp),<span class="matlab-string">'s'</span>]);</span>
+<span class="matlab-line" data-line="23"></span>
+<span class="matlab-line" data-line="24"><span class="matlab-comment">% simulation&#32;</span></span>
+<span class="matlab-line" data-line="25">[resSim,~,~] = simulateRandom(objContr);</span>
+<span class="matlab-line" data-line="26"></span>
+<span class="matlab-line" data-line="27"><span class="matlab-comment">% visualization</span></span>
+<span class="matlab-line" data-line="28"><span class="matlab-builtin">figure</span>; hold&#32;<span class="matlab-string">on</span>; box&#32;<span class="matlab-string">on</span></span>
+<span class="matlab-line" data-line="29">plotReach(res,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],[<span class="matlab-number">.7</span>&#32;<span class="matlab-number">.7</span>&#32;<span class="matlab-number">.7</span>]);</span>
+<span class="matlab-line" data-line="30">plotReachTimePoint(res,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'b'</span>);</span>
+<span class="matlab-line" data-line="31"><span class="matlab-builtin">plot</span>(Param.R0,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'FaceColor'</span>,<span class="matlab-string">'w'</span>,<span class="matlab-string">'EdgeColor'</span>,<span class="matlab-string">'k'</span>);</span>
+<span class="matlab-line" data-line="32">plotSimulation(resSim,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'k'</span>);</span>
+<span class="matlab-line" data-line="33"><span class="matlab-builtin">xlabel</span>(<span class="matlab-string">'v'</span>);&#32;<span class="matlab-builtin">ylabel</span>(<span class="matlab-string">'\phi'</span>);</span>
+<span class="matlab-line" data-line="34"></span>
+<span class="matlab-line" data-line="35"><span class="matlab-builtin">figure</span>; hold&#32;<span class="matlab-string">on</span>; box&#32;<span class="matlab-string">on</span></span>
+<span class="matlab-line" data-line="36">plotReach(res,[<span class="matlab-number">3</span>,<span class="matlab-number">4</span>],[<span class="matlab-number">.7</span>&#32;<span class="matlab-number">.7</span>&#32;<span class="matlab-number">.7</span>]);</span>
+<span class="matlab-line" data-line="37">plotReachTimePoint(res,[<span class="matlab-number">3</span>,<span class="matlab-number">4</span>],<span class="matlab-string">'b'</span>);</span>
+<span class="matlab-line" data-line="38"><span class="matlab-builtin">plot</span>(Param.R0,[<span class="matlab-number">3</span>,<span class="matlab-number">4</span>],<span class="matlab-string">'FaceColor'</span>,<span class="matlab-string">'w'</span>,<span class="matlab-string">'EdgeColor'</span>,<span class="matlab-string">'k'</span>);</span>
+<span class="matlab-line" data-line="39">plotSimulation(resSim,[<span class="matlab-number">3</span>,<span class="matlab-number">4</span>],<span class="matlab-string">'k'</span>);</span>
+<span class="matlab-line" data-line="40"><span class="matlab-builtin">xlabel</span>(<span class="matlab-string">'x'</span>);&#32;<span class="matlab-builtin">ylabel</span>(<span class="matlab-string">'y'</span>);</span></code></pre></div></div></section>
+<!-- footer -->
+<footer class="site-footer"><p>AROC · Technische Universität München</p><p>Website by Niklas Kochdumper, Yongkuan Zhang, and Wei-Chi Huang. Original template: <a href="https://web.archive.org/web/20191207092242/https://www.os-templates.com/free-basic-html5-templates/basic-73">OS Templates</a>.</p><a href="https://www.tum.de/en/">Technische Universität München</a><p>If you have any suggestions for improving this website, please feel free to contact <a href="mailto:yongkuan.zhang@tum.de">yongkuan.zhang@tum.de</a>.</p></footer>
+</main>
+<!-- Load Bootstrap at the very end -->
+<script crossorigin="anonymous" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../scripts/site.js?v=7888ab1f75"></script><script defer="" src="../../scripts/result-animation.js?v=def39af0ef"></script></body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+
+<html data-bs-theme="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Polynomial Control | AROC</title>
+<meta content="AROC team, Technische Universität München" name="author"/>
+<meta content="AROC toolbox: verified controller synthesis, model predictive control, motion planning, and safe terminal regions." name="description"/>
+<meta content="AROC, controller synthesis, reachability analysis, MATLAB, model predictive control" name="keywords"/>
+<link href="../../data/images/ArocLogo-icon.png" rel="icon" type="image/x-icon"/>
+<!-- Compatibility Mode -->
+<meta content="ie=edge" http-equiv="X-UA-Compatible"/>
+<!-- Font Newsreader-->
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader@4.5.10/index.min.css " rel="stylesheet"/>
+<!-- Bootstrap css-->
+<link crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" rel="stylesheet"/>
+<link href="../../styles/css.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+<!-- Timeline -->
+<link href="../../styles/timeline.css" rel="stylesheet"/>
+<link href="../../styles/refresh.css?v=bc991cb593" rel="stylesheet"/><link href="../../styles/cora-theme.css?v=0b8a6a88e5" rel="stylesheet"/></head>
+<body>
+<a class="skip-link" href="#polynomial-control">Skip to main content</a><nav aria-label="Main navigation" class="navbar bg-dark navbar-expand-lg fixed-top" data-bs-theme="dark"><div class="container-fluid">
+<a aria-label="AROC home" class="navbar-brand" href="../../index.html"><img alt="AROC" decoding="async" height="61" loading="lazy" src="../../data/images/ArocLogo-icon.png" width="63"/></a>
+<button aria-controls="navbarToggler" aria-expanded="false" aria-label="Toggle navigation" class="navbar-toggler" data-bs-target="#navbarToggler" data-bs-toggle="collapse" type="button"><span class="navbar-toggler-icon"></span></button>
+<div class="collapse navbar-collapse" id="navbarToggler"><ul class="navbar-nav me-auto"><li class="nav-item dropdown"><a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Features</a><ul class="dropdown-menu"><li><a class="dropdown-item" href="../../index.html#features">Features overview</a></li><li><hr class="dropdown-divider"/></li><li><a class="dropdown-item" href="../../pages/motion-primitive-based-control/index.html">Motion Primitive Based Control</a></li><li><a class="dropdown-item" href="../../pages/model-predictive-control/index.html">Model Predictive Control</a></li><li><a class="dropdown-item" href="../../pages/motion-planning/index.html">Motion Planning</a></li><li><a class="dropdown-item" href="../../pages/safe-terminal-regions/index.html">Safe Terminal Regions</a></li><li><a class="dropdown-item" href="../../pages/conformant-synthesis/index.html">Conformant Synthesis</a></li></ul></li>
+<li class="nav-item"><a class="nav-link" href="../../index.html#get-started">Get Started</a></li><li class="nav-item"><a class="nav-link" href="../../index.html#examples">Examples</a></li><li class="nav-item"><a class="nav-link" href="../../index.html#videos">Videos</a></li><li class="nav-item"><a class="nav-link" href="../../index.html#contact">Contact</a></li></ul>
+<ul class="navbar-nav"><li class="nav-item"><a class="nav-link" href="https://github.com/TUMcps/AROC"><i aria-hidden="true" class="bi bi-github"></i>GitHub</a></li><li class="nav-item"><a class="nav-link" href="../../manual/index.html"><i aria-hidden="true" class="bi bi-file-earmark-text-fill"></i>Manual</a></li><li class="nav-item"><a class="nav-link" href="../../pages/publications/index.html"><i aria-hidden="true" class="bi bi-journal-text"></i>Publications</a></li><li class="nav-item"><a class="nav-link" href="../../pages/archive/index.html"><i aria-hidden="true" class="bi bi-archive-fill"></i>Archive</a></li></ul></div></div></nav>
+<main class="container method-page" id="polynomial-control" tabindex="-1"><nav aria-label="Breadcrumb" class="method-trail"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../index.html#features">Features</a></li><li class="breadcrumb-item"><a href="../motion-primitive-based-control/index.html">Motion Primitive Based Control</a></li><li aria-current="page" class="breadcrumb-item active">Polynomial Control</li></ol></nav>
+<div class="method-intro">
+<div class="feature-intro">
+<h1>Polynomial Control</h1>
+<p>Use a polynomial of the measured state to choose the inputs for a motion primitive.</p></div>
+</div>
+<nav aria-labelledby="example-index-title" class="method-index">
+<p class="example-index-label" id="example-index-title">On this page</p>
+<div class="method-index-links">
+<ul aria-label="Theory and methods" class="list-inline mb-0">
+<li class="list-inline-item"><a href="#method-theory-title">Theory</a></li>
+<li class="list-inline-item"><a href="#core-equations">Sampled polynomial input law</a></li>
+</ul>
+<ul aria-label="Examples" class="list-inline example-index mb-0">
+<li class="list-inline-item"><a href="#animation">Car right turn</a></li>
+</ul>
+</div>
+</nav>
+<section aria-labelledby="method-theory-title" class="method-theory">
+<h2 id="method-theory-title">How control coefficients shape the reachable set</h2>
+<p>At each sampling instant, the controller evaluates a polynomial of the measured state to choose a sequence of inputs. Each input is held constant over a short interval. Higher polynomial degrees allow a more flexible response to the sampled state.</p>
+<p>AROC uses polynomial zonotopes to keep track of how the possible outcomes depend on the control coefficients. It chooses coefficients that keep the resulting inputs within their limits and narrow the reachable set around the reference. It then computes the reachable set with the chosen controller and checks the state limits using the specified disturbance and measurement error bounds.</p>
+<h3 id="core-equations">Sampled polynomial input law</h3>
+<figure class="method-equation">
+<div class="equation-display">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<msub><mi>u</mi><mrow><mi>k</mi><mo>,</mo><mi>j</mi></mrow></msub>
+<mo>=</mo>
+<msub><mi>p</mi><mrow><mi>k</mi><mo>,</mo><mi>j</mi></mrow></msub>
+<mo stretchy="false">(</mo><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mi>k</mi></msub><mo stretchy="false">)</mo>
+</math>
+</div>
+<p>At sampling step <math><mi>k</mi></math>, the controller evaluates the polynomial <math><msub><mi>p</mi><mrow><mi>k</mi><mo>,</mo><mi>j</mi></mrow></msub></math> at the measured state <math><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mi>k</mi></msub></math>. The result <math><msub><mi>u</mi><mrow><mi>k</mi><mo>,</mo><mi>j</mi></mrow></msub></math> is the input held constant in segment <math><mi>j</mi></math> of that step.</p>
+<figcaption><a href="../../data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=17">AROC Manual §2.1.4, sampled control law in simplified notation</a></figcaption>
+</figure>
+<p class="method-sources"><a href="../../data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=17">AROC Manual §2.1.4</a> · <a href="https://doi.org/10.1016/j.ifacol.2021.08.479">Gaßmann and Althoff on polynomial controller synthesis</a></p>
+</section>
+<section aria-labelledby="example-title" class="method-example" id="animation">
+<h2 id="example-title">Car control with a polynomial controller</h2>
+<div class="example-content"><div class="example-visual"><div class="example-visual-pin"><h3 class="example-visual-heading">Animation</h3><div class="result-animation example-player" data-animation-note="animation-note-animation" data-autoplay="true" data-source="../../data/animations/example_polyContr_car.json?v=ea8e40e2ad7b"><img alt="Car control with a polynomial controller" loading="lazy" src="../../data/animations/example_polyContr_car-poster.svg?v=5389ae2d0870"/><div class="animation-legend animation-poster-legend"><span><i aria-hidden="true" style="background:#b3b3b3"></i>Reachable tube</span><span><i aria-hidden="true" style="background:rgba(0,0,255,.2);box-shadow:inset 0 0 0 .5px #0000ff"></i>Time-point reachable sets</span><span><i aria-hidden="true" style="background:#ffffff;box-shadow:inset 0 0 0 .5px #000000"></i>Initial set</span><span><i aria-hidden="true" style="background:#000000"></i>Simulated trajectories</span></div></div>
+<p class="example-animation-note" id="animation-note-animation"><strong>In the animation.</strong> The car example uses degree one, so each input is an affine function of the measurement. The blue sets enclose possible positions produced by this law. The orange paths show individual simulations.</p></div>
+</div><div class="example-code"><div class="example-code-header"><div class="example-code-toolbar"><h3>MATLAB code</h3><div class="example-code-actions"><button class="btn btn-sm btn-outline-secondary copy-matlab-code" hidden="" type="button">Copy code</button><button aria-controls="matlab-code-animation" aria-expanded="false" class="btn btn-sm btn-outline-secondary expand-matlab-code" hidden="" type="button">Expand code</button><p class="example-source"><a download="example_polyContr_car.m" href="../../data/results/full-suite/example_polyContr_car/source.m?v=f10f90ab4a1a">Download .m</a></p></div></div><span class="copy-status" role="status"></span></div><pre aria-label="MATLAB source code" id="matlab-code-animation" tabindex="0"><code><span class="matlab-line" data-line="1"><span class="matlab-comment">% This script demonstrates the controller synthesis algorithm using a</span></span>
+<span class="matlab-line" data-line="2"><span class="matlab-comment">% polynomial control law on the turn right maneuver of a car</span></span>
+<span class="matlab-line" data-line="3"></span>
+<span class="matlab-line" data-line="4"><span class="matlab-comment">% load benchmark parameters</span></span>
+<span class="matlab-line" data-line="5">Param = param_car();</span>
+<span class="matlab-line" data-line="6"></span>
+<span class="matlab-line" data-line="7"><span class="matlab-comment">% define algorithm options</span></span>
+<span class="matlab-line" data-line="8">Opts = [];</span>
+<span class="matlab-line" data-line="9"></span>
+<span class="matlab-line" data-line="10">Opts.N =&#32;<span class="matlab-number">5</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% number of time steps</span></span>
+<span class="matlab-line" data-line="11">Opts.Ninter =&#32;<span class="matlab-number">5</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% number of intermediate time steps</span></span>
+<span class="matlab-line" data-line="12">Opts.ctrlOrder =&#32;<span class="matlab-number">1</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% polynomial order of the controller</span></span>
+<span class="matlab-line" data-line="13">Opts.Q =&#32;<span class="matlab-builtin">diag</span>([<span class="matlab-number">1</span>,<span class="matlab-number">2</span>,<span class="matlab-number">1</span>,<span class="matlab-number">1</span>]);&#32;&#32;&#32;<span class="matlab-comment">% state weighting matrix</span></span>
+<span class="matlab-line" data-line="14"></span>
+<span class="matlab-line" data-line="15"><span class="matlab-builtin">clock</span> =&#32;<span class="matlab-builtin">tic</span>;</span>
+<span class="matlab-line" data-line="16">[objContr,res] = polynomialControl(<span class="matlab-string">'car'</span>,Param,Opts);</span>
+<span class="matlab-line" data-line="17">tComp =&#32;<span class="matlab-builtin">toc</span>(<span class="matlab-builtin">clock</span>);</span>
+<span class="matlab-line" data-line="18"></span>
+<span class="matlab-line" data-line="19"><span class="matlab-builtin">disp</span>([<span class="matlab-builtin">newline</span>,<span class="matlab-string">'Computation time: '</span>,<span class="matlab-builtin">num2str</span>(tComp),<span class="matlab-string">'s'</span>]);</span>
+<span class="matlab-line" data-line="20"></span>
+<span class="matlab-line" data-line="21"><span class="matlab-comment">% simulation&#32;</span></span>
+<span class="matlab-line" data-line="22">[resSim,~,~] = simulateRandom(objContr);</span>
+<span class="matlab-line" data-line="23"></span>
+<span class="matlab-line" data-line="24"><span class="matlab-comment">% visualization</span></span>
+<span class="matlab-line" data-line="25"><span class="matlab-builtin">figure</span>; hold&#32;<span class="matlab-string">on</span>; box&#32;<span class="matlab-string">on</span></span>
+<span class="matlab-line" data-line="26">plotReach(res,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],[<span class="matlab-number">.7</span>&#32;<span class="matlab-number">.7</span>&#32;<span class="matlab-number">.7</span>]);</span>
+<span class="matlab-line" data-line="27">plotReachTimePoint(res,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'b'</span>);</span>
+<span class="matlab-line" data-line="28"><span class="matlab-builtin">plot</span>(Param.R0,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'FaceColor'</span>,<span class="matlab-string">'w'</span>,<span class="matlab-string">'EdgeColor'</span>,<span class="matlab-string">'k'</span>);</span>
+<span class="matlab-line" data-line="29">plotSimulation(resSim,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'k'</span>);</span>
+<span class="matlab-line" data-line="30"><span class="matlab-builtin">xlabel</span>(<span class="matlab-string">'v'</span>);&#32;<span class="matlab-builtin">ylabel</span>(<span class="matlab-string">'\phi'</span>);</span>
+<span class="matlab-line" data-line="31"></span>
+<span class="matlab-line" data-line="32"><span class="matlab-builtin">figure</span>; hold&#32;<span class="matlab-string">on</span>; box&#32;<span class="matlab-string">on</span></span>
+<span class="matlab-line" data-line="33">plotReach(res,[<span class="matlab-number">3</span>,<span class="matlab-number">4</span>],[<span class="matlab-number">.7</span>&#32;<span class="matlab-number">.7</span>&#32;<span class="matlab-number">.7</span>]);</span>
+<span class="matlab-line" data-line="34">plotReachTimePoint(res,[<span class="matlab-number">3</span>,<span class="matlab-number">4</span>],<span class="matlab-string">'b'</span>);</span>
+<span class="matlab-line" data-line="35"><span class="matlab-builtin">plot</span>(Param.R0,[<span class="matlab-number">3</span>,<span class="matlab-number">4</span>],<span class="matlab-string">'FaceColor'</span>,<span class="matlab-string">'w'</span>,<span class="matlab-string">'EdgeColor'</span>,<span class="matlab-string">'k'</span>);</span>
+<span class="matlab-line" data-line="36">plotSimulation(resSim,[<span class="matlab-number">3</span>,<span class="matlab-number">4</span>],<span class="matlab-string">'k'</span>);</span>
+<span class="matlab-line" data-line="37"><span class="matlab-builtin">xlabel</span>(<span class="matlab-string">'x'</span>);&#32;<span class="matlab-builtin">ylabel</span>(<span class="matlab-string">'y'</span>);</span></code></pre></div></div></section>
+<!-- Stirred Tank Reactor Section -->
+<!-- ID for navigation reference -->
+<hr/>
+<!-- footer -->
+<footer class="site-footer"><p>AROC · Technische Universität München</p><p>Website by Niklas Kochdumper, Yongkuan Zhang, and Wei-Chi Huang. Original template: <a href="https://web.archive.org/web/20191207092242/https://www.os-templates.com/free-basic-html5-templates/basic-73">OS Templates</a>.</p><a href="https://www.tum.de/en/">Technische Universität München</a><p>If you have any suggestions for improving this website, please feel free to contact <a href="mailto:yongkuan.zhang@tum.de">yongkuan.zhang@tum.de</a>.</p></footer>
+</main>
+<!-- Load Bootstrap at the very end -->
+<script crossorigin="anonymous" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!--        const obj = document.getElementById("mpc-svg");-->
+<!--        const src = obj.data;-->
+<!--        obj.data = ""; -->
+<!--        setTimeout(() => {-->
+<!--            obj.data = src;-->
+<!--        }, 20);-->
+<!--    }, 5500);-->
+<!--</script>-->
+<script src="../../scripts/site.js?v=7888ab1f75"></script><script defer="" src="../../scripts/result-animation.js?v=def39af0ef"></script></body>
+</html>

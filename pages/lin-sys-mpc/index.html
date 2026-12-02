@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+
+<html data-bs-theme="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Model Predictive Control for Linear Systems | AROC</title>
+<meta content="AROC team, Technische Universität München" name="author"/>
+<meta content="AROC toolbox: verified controller synthesis, model predictive control, motion planning, and safe terminal regions." name="description"/>
+<meta content="AROC, controller synthesis, reachability analysis, MATLAB, model predictive control" name="keywords"/>
+<link href="../../data/images/ArocLogo-icon.png" rel="icon" type="image/x-icon"/>
+<!-- Compatibility Mode -->
+<meta content="ie=edge" http-equiv="X-UA-Compatible"/>
+<!-- Font Newsreader-->
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader@4.5.10/index.min.css " rel="stylesheet"/>
+<!-- Bootstrap css-->
+<link crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" rel="stylesheet"/>
+<link href="../../styles/css.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+<!-- Timeline -->
+<link href="../../styles/timeline.css" rel="stylesheet"/>
+<link href="../../styles/refresh.css?v=bc991cb593" rel="stylesheet"/><link href="../../styles/cora-theme.css?v=0b8a6a88e5" rel="stylesheet"/></head>
+<body>
+<a class="skip-link" href="#lin-sys-mpc">Skip to main content</a><nav aria-label="Main navigation" class="navbar bg-dark navbar-expand-lg fixed-top" data-bs-theme="dark"><div class="container-fluid">
+<a aria-label="AROC home" class="navbar-brand" href="../../index.html"><img alt="AROC" decoding="async" height="61" loading="lazy" src="../../data/images/ArocLogo-icon.png" width="63"/></a>
+<button aria-controls="navbarToggler" aria-expanded="false" aria-label="Toggle navigation" class="navbar-toggler" data-bs-target="#navbarToggler" data-bs-toggle="collapse" type="button"><span class="navbar-toggler-icon"></span></button>
+<div class="collapse navbar-collapse" id="navbarToggler"><ul class="navbar-nav me-auto"><li class="nav-item dropdown"><a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Features</a><ul class="dropdown-menu"><li><a class="dropdown-item" href="../../index.html#features">Features overview</a></li><li><hr class="dropdown-divider"/></li><li><a class="dropdown-item" href="../../pages/motion-primitive-based-control/index.html">Motion Primitive Based Control</a></li><li><a class="dropdown-item" href="../../pages/model-predictive-control/index.html">Model Predictive Control</a></li><li><a class="dropdown-item" href="../../pages/motion-planning/index.html">Motion Planning</a></li><li><a class="dropdown-item" href="../../pages/safe-terminal-regions/index.html">Safe Terminal Regions</a></li><li><a class="dropdown-item" href="../../pages/conformant-synthesis/index.html">Conformant Synthesis</a></li></ul></li>
+<li class="nav-item"><a class="nav-link" href="../../index.html#get-started">Get Started</a></li><li class="nav-item"><a class="nav-link" href="../../index.html#examples">Examples</a></li><li class="nav-item"><a class="nav-link" href="../../index.html#videos">Videos</a></li><li class="nav-item"><a class="nav-link" href="../../index.html#contact">Contact</a></li></ul>
+<ul class="navbar-nav"><li class="nav-item"><a class="nav-link" href="https://github.com/TUMcps/AROC"><i aria-hidden="true" class="bi bi-github"></i>GitHub</a></li><li class="nav-item"><a class="nav-link" href="../../manual/index.html"><i aria-hidden="true" class="bi bi-file-earmark-text-fill"></i>Manual</a></li><li class="nav-item"><a class="nav-link" href="../../pages/publications/index.html"><i aria-hidden="true" class="bi bi-journal-text"></i>Publications</a></li><li class="nav-item"><a class="nav-link" href="../../pages/archive/index.html"><i aria-hidden="true" class="bi bi-archive-fill"></i>Archive</a></li></ul></div></div></nav>
+<main class="container method-page" id="lin-sys-mpc" tabindex="-1"><nav aria-label="Breadcrumb" class="method-trail"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../index.html#features">Features</a></li><li class="breadcrumb-item"><a href="../model-predictive-control/index.html">Model Predictive Control</a></li><li aria-current="page" class="breadcrumb-item active">Model Predictive Control for Linear Systems</li></ol></nav>
+<div class="method-intro">
+<div class="feature-intro">
+<h1>Model Predictive Control for Linear Systems</h1>
+<p>This method steers a continuous-time linear system toward a terminal region using a controller that updates its input at discrete sampling times.</p>
+</div>
+</div>
+<nav aria-labelledby="example-index-title" class="method-index">
+<p class="example-index-label" id="example-index-title">On this page</p>
+<div class="method-index-links">
+<ul aria-label="Theory and methods" class="list-inline mb-0">
+<li class="list-inline-item"><a href="#method-theory-title">Theory</a></li>
+<li class="list-inline-item"><a href="#core-equations">Sampled feedback and the first correction</a></li>
+</ul>
+<ul aria-label="Examples" class="list-inline example-index mb-0">
+<li class="list-inline-item"><a href="#animation">Double integrator</a></li>
+</ul>
+</div>
+</nav>
+<section aria-labelledby="method-theory-title" class="method-theory">
+<h2 id="method-theory-title">Predicting sets as functions of future inputs</h2>
+<p>At each sample the controller combines state feedback with a planned correction and holds that input until the next sample. The nominal predictions depend affinely on future corrections, and separate uncertainty sets account for bounded disturbances and measurement errors. With bounds on the evolution between samples, AROC can choose the corrections and enforce the state and input limits in a single linear program.</p>
+<p>During the online solve, the first correction stays fixed at its current value so the active plan can run for one more sample. The candidate plan uses the remaining corrections to reach the terminal region under a contraction constraint.</p>
+<h3 id="core-equations">Sampled feedback and the first correction</h3>
+<figure class="method-equation">
+<div class="equation-display">
+<math display="block">
+<msub><mi>u</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo>
+<mo>=</mo><msub><mi>u</mi><mi>k</mi></msub><mo>+</mo><mi>K</mi><mo stretchy="false">(</mo><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo stretchy="false">(</mo><msub><mi>t</mi><mi>k</mi></msub><mo stretchy="false">)</mo><mo>−</mo><msub><mi>x</mi><mi>f</mi></msub><mo stretchy="false">)</mo><mo>,</mo>
+<mspace width="1em"></mspace><mi>t</mi><mo>∈</mo><mo stretchy="false">[</mo><msub><mi>t</mi><mi>k</mi></msub><mo>,</mo><msub><mi>t</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false">]</mo>
+</math>
+</div>
+<p>At time <math><mi>t</mi></math>, the applied input <math><msub><mi>u</mi><mi>c</mi></msub></math> combines the correction <math><msub><mi>u</mi><mi>k</mi></msub></math> with feedback of gain <math><mi>K</mi></math>. The feedback compares the measured state <math><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo stretchy="false">(</mo><msub><mi>t</mi><mi>k</mi></msub><mo stretchy="false">)</mo></math> at sample <math><mi>k</mi></math> with the desired state <math><msub><mi>x</mi><mi>f</mi></msub></math>. The same input is held from <math><msub><mi>t</mi><mi>k</mi></msub></math> until the next sample at <math><msub><mi>t</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub></math>.</p>
+<figcaption><a href="../../data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=26">AROC Manual, Eq. (13)</a></figcaption>
+</figure>
+<figure class="method-equation">
+<div class="equation-display">
+<math display="block">
+<msub><mover accent="true"><mi>u</mi><mo>¯</mo></mover><mi>k</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mover accent="true"><mi>u</mi><mo>¯</mo></mover><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">(</mo><mi>t</mi><mo>+</mo><msub><mi>t</mi><mn>1</mn></msub><mo stretchy="false">)</mo>
+<mspace width="1em"></mspace><mtext>for</mtext><mspace width="0.35em"></mspace><mi>t</mi><mo>∈</mo><mo stretchy="false">[</mo><msub><mi>t</mi><mn>0</mn></msub><mo>,</mo><msub><mi>t</mi><mn>1</mn></msub><mo stretchy="false">)</mo>
+</math>
+</div>
+<p><math><msub><mover accent="true"><mi>u</mi><mo>¯</mo></mover><mi>k</mi></msub></math> is the correction plan for the current update and <math><msub><mover accent="true"><mi>u</mi><mo>¯</mo></mover><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub></math> is the previous plan. Here <math><mi>t</mi></math> is measured from the start of the plan. Over the first sampling interval <math><mo stretchy="false">[</mo><msub><mi>t</mi><mn>0</mn></msub><mo>,</mo><msub><mi>t</mi><mn>1</mn></msub><mo stretchy="false">)</mo></math> the correction is taken from the previous plan while later corrections are optimized.</p>
+<figcaption><a href="https://mediatum.ub.tum.de/doc/1524264/205786.pdf#page=4">Gruber and Althoff (2019), Eq. (7)</a></figcaption>
+</figure>
+<p class="method-sources"><a href="../../data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=26">AROC Manual §2.2.2</a> · <a href="https://doi.org/10.1109/CDC40024.2019.9029873">Gruber and Althoff (2019)</a></p>
+</section>
+<section aria-labelledby="example-title" class="method-example" id="animation">
+<h2 id="example-title">Double-integrator example</h2>
+<p>For a unit mass driven by force <math><mi>u</mi></math>, the model is <math><msub><mover accent="true"><mi>x</mi><mo>˙</mo></mover><mn>1</mn></msub><mo>=</mo><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>w</mi><mn>1</mn></msub></math> and <math><msub><mover accent="true"><mi>x</mi><mo>˙</mo></mover><mn>2</mn></msub><mo>=</mo><mi>u</mi><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub></math>. The states are position and velocity, and <math><msub><mi>w</mi><mn>1</mn></msub></math> and <math><msub><mi>w</mi><mn>2</mn></msub></math> are bounded disturbances. <a href="../../data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=42">AROC Manual §6.1</a></p>
+<p>The script computes a fixed zonotopic terminal region before running linear MPC for the double integrator.</p>
+<div class="example-content"><div class="example-visual"><div class="example-visual-pin"><h3 class="example-visual-heading">Animation</h3><div class="result-animation example-player" data-animation-note="animation-note-animation" data-autoplay="true" data-source="../../data/animations/example_linSysMPC_doubleIntegrator.json?v=d801cfe66232"><img alt="Double-integrator example" loading="lazy" src="../../data/animations/example_linSysMPC_doubleIntegrator-poster.svg?v=e5f18faf05e1"/><div class="animation-legend animation-poster-legend"><span><i aria-hidden="true" style="background:#b3b3b3"></i>Reachable tube</span><span><i aria-hidden="true" style="background:rgba(0,0,255,.2);box-shadow:inset 0 0 0 .5px #0000ff"></i>Time-point reachable sets</span><span><i aria-hidden="true" style="background:rgba(100,182,100,.8)"></i>Terminal region</span><span><i aria-hidden="true" style="background:#ff0000"></i>Simulated trajectory</span></div></div>
+<p class="example-animation-note" id="animation-note-animation"><strong>In the animation.</strong> The orange curve follows the position <math><msub><mi>x</mi><mn>1</mn></msub></math> and velocity <math><msub><mi>x</mi><mn>2</mn></msub></math> of the double integrator under the applied sampled inputs. The blue sets show reachable states at saved time points, and the green set is the terminal region used by the optimizer.</p></div>
+</div><div class="example-code"><div class="example-code-header"><div class="example-code-toolbar"><h3>MATLAB code</h3><div class="example-code-actions"><button class="btn btn-sm btn-outline-secondary copy-matlab-code" hidden="" type="button">Copy code</button><button aria-controls="matlab-code-animation" aria-expanded="false" class="btn btn-sm btn-outline-secondary expand-matlab-code" hidden="" type="button">Expand code</button><p class="example-source"><a download="example_linSysMPC_doubleIntegrator.m" href="../../data/results/full-suite/example_linSysMPC_doubleIntegrator/source.m?v=eb1f957b3311">Download .m</a></p></div></div><span class="copy-status" role="status"></span></div><pre aria-label="MATLAB source code" id="matlab-code-animation" tabindex="0"><code><span class="matlab-line" data-line="1"><span class="matlab-comment">% This script demonstrates linear model predictive control for the</span></span>
+<span class="matlab-line" data-line="2"><span class="matlab-comment">% double integrator benchmark</span></span>
+<span class="matlab-line" data-line="3"></span>
+<span class="matlab-line" data-line="4"><span class="matlab-comment">% load system parameter</span></span>
+<span class="matlab-line" data-line="5">ParamTerm = param_doubleIntegrator();</span>
+<span class="matlab-line" data-line="6">ParamTerm =&#32;<span class="matlab-builtin">rmfield</span>(ParamTerm,<span class="matlab-string">'R0'</span>);</span>
+<span class="matlab-line" data-line="7"></span>
+<span class="matlab-line" data-line="8">Param = ParamTerm;</span>
+<span class="matlab-line" data-line="9">Param.xf =&#32;<span class="matlab-builtin">zeros</span>(<span class="matlab-number">2</span>,<span class="matlab-number">1</span>);</span>
+<span class="matlab-line" data-line="10">Param.x0 = [<span class="matlab-number">3</span>;-<span class="matlab-number">3</span>];</span>
+<span class="matlab-line" data-line="11"></span>
+<span class="matlab-line" data-line="12"><span class="matlab-comment">% compute terminal region</span></span>
+<span class="matlab-line" data-line="13">OptsTerm = [];</span>
+<span class="matlab-line" data-line="14">OptsTerm.Tdomain = interval(-<span class="matlab-builtin">ones</span>(<span class="matlab-number">2</span>,<span class="matlab-number">1</span>),<span class="matlab-builtin">ones</span>(<span class="matlab-number">2</span>,<span class="matlab-number">1</span>));</span>
+<span class="matlab-line" data-line="15">OptsTerm.timeStep =&#32;<span class="matlab-number">0.1</span>;</span>
+<span class="matlab-line" data-line="16">OptsTerm.N =&#32;<span class="matlab-number">30</span>;</span>
+<span class="matlab-line" data-line="17">OptsTerm.Q =&#32;<span class="matlab-builtin">eye</span>(<span class="matlab-number">2</span>);</span>
+<span class="matlab-line" data-line="18">OptsTerm.R =&#32;<span class="matlab-builtin">eye</span>(<span class="matlab-number">1</span>);</span>
+<span class="matlab-line" data-line="19">OptsTerm.terminalRegionType =&#32;<span class="matlab-string">'fixed'</span>;</span>
+<span class="matlab-line" data-line="20">OptsTerm.terminalRegionSet =&#32;<span class="matlab-string">'zonotope'</span>;</span>
+<span class="matlab-line" data-line="21">OptsTerm.genMethod =&#32;<span class="matlab-string">'spherical'</span>;</span>
+<span class="matlab-line" data-line="22">OptsTerm.nGenerators =&#32;<span class="matlab-number">10</span>;</span>
+<span class="matlab-line" data-line="23"></span>
+<span class="matlab-line" data-line="24">T = computeTerminalRegion(<span class="matlab-string">'doubleIntegrator'</span>,<span class="matlab-string">'linSys'</span>,&#32;<span class="matlab-keyword">...</span></span>
+<span class="matlab-line" data-line="25">                                                    ParamTerm,OptsTerm);</span>
+<span class="matlab-line" data-line="26"></span>
+<span class="matlab-line" data-line="27"><span class="matlab-comment">% controller settings</span></span>
+<span class="matlab-line" data-line="28">Opts = [];</span>
+<span class="matlab-line" data-line="29">Opts.termReg = T;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% terminal region&#32;</span></span>
+<span class="matlab-line" data-line="30">Opts.tOpt =&#32;<span class="matlab-number">8</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% prediction horizon</span></span>
+<span class="matlab-line" data-line="31">Opts.N =&#32;<span class="matlab-number">40</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% number of time steps</span></span>
+<span class="matlab-line" data-line="32">Opts.realTime =&#32;<span class="matlab-builtin">true</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% require that computations run in real time</span></span>
+<span class="matlab-line" data-line="33"></span>
+<span class="matlab-line" data-line="34"><span class="matlab-comment">% model predictive control</span></span>
+<span class="matlab-line" data-line="35">res = linSysMPC(<span class="matlab-string">'doubleIntegrator'</span>,Param,Opts);</span>
+<span class="matlab-line" data-line="36"></span>
+<span class="matlab-line" data-line="37"><span class="matlab-comment">% visualization</span></span>
+<span class="matlab-line" data-line="38"><span class="matlab-builtin">figure</span>; hold&#32;<span class="matlab-string">on</span>; box&#32;<span class="matlab-string">on</span></span>
+<span class="matlab-line" data-line="39"><span class="matlab-builtin">plot</span>(Opts.termReg.set,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'FaceColor'</span>,[<span class="matlab-number">100</span>&#32;<span class="matlab-number">182</span>&#32;<span class="matlab-number">100</span>]./<span class="matlab-number">255</span>,<span class="matlab-keyword">...</span></span>
+<span class="matlab-line" data-line="40">&#32;&#32;&#32;&#32;&#32;<span class="matlab-string">'EdgeColor'</span>,<span class="matlab-string">'none'</span>,<span class="matlab-string">'FaceAlpha'</span>,<span class="matlab-number">0.8</span>);</span>
+<span class="matlab-line" data-line="41">plotReach(res,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],[<span class="matlab-number">.7</span>&#32;<span class="matlab-number">.7</span>&#32;<span class="matlab-number">.7</span>]);</span>
+<span class="matlab-line" data-line="42">plotReachTimePoint(res,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'b'</span>);</span>
+<span class="matlab-line" data-line="43">plotSimulation(res,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'r'</span>);</span>
+<span class="matlab-line" data-line="44"><span class="matlab-builtin">xlabel</span>(<span class="matlab-string">'x_1'</span>);&#32;<span class="matlab-builtin">ylabel</span>(<span class="matlab-string">'x_2'</span>);</span></code></pre></div></div></section>
+<!-- Stirred Tank Reactor Section -->
+<!-- ID for navigation reference -->
+<hr/>
+<!-- footer -->
+<footer class="site-footer"><p>AROC · Technische Universität München</p><p>Website by Niklas Kochdumper, Yongkuan Zhang, and Wei-Chi Huang. Original template: <a href="https://web.archive.org/web/20191207092242/https://www.os-templates.com/free-basic-html5-templates/basic-73">OS Templates</a>.</p><a href="https://www.tum.de/en/">Technische Universität München</a><p>If you have any suggestions for improving this website, please feel free to contact <a href="mailto:yongkuan.zhang@tum.de">yongkuan.zhang@tum.de</a>.</p></footer>
+</main>
+<!-- Load Bootstrap at the very end -->
+<script crossorigin="anonymous" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!--        const obj = document.getElementById("mpc-svg");-->
+<!--        const src = obj.data;-->
+<!--        obj.data = ""; -->
+<!--        setTimeout(() => {-->
+<!--            obj.data = src;-->
+<!--        }, 20);-->
+<!--    }, 5500);-->
+<!--</script>-->
+<script src="../../scripts/site.js?v=7888ab1f75"></script><script defer="" src="../../scripts/result-animation.js?v=def39af0ef"></script></body>
+</html>

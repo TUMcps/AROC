@@ -1,172 +1,98 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
-<head>
-<title>AROC</title>
-<meta charset="UTF-8">
-<link rel="stylesheet" href="styles/layout.css" type="text/css">
-<!--[if lt IE 9]><script src="scripts/html5shiv.js"></script><![endif]-->
-</head>
-<body>
-<!-- content -->
-<div class="wrapper row1">
-  <header id="header" class="clear">
-    <div id="hgroup">     
-      <img src="images/ArocLogo.png"> 
-      <h2 style="color:white;">PLACEHOLDER</h2>
-      <h2 style="color:black;">A Tool for Automated Controller Synthesis</h2>
-    </div>
-  </header>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>Reachset Optimal Control | AROC</title><meta content="AROC team, Technische Universität München" name="author"/><meta content="AROC is a MATLAB toolbox for Reachset Optimal Control using reachability analysis." name="description"/><link href="data/images/ArocLogo-icon.png" rel="icon"/><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/><link href="styles/css.css" rel="stylesheet"/><link href="styles/refresh.css?v=bc991cb593" rel="stylesheet"/><link href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader@4.5.10/index.min.css" rel="stylesheet"/><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/><link href="styles/cora-theme.css?v=0b8a6a88e5" rel="stylesheet"/></head><body><a class="skip-link" href="#main-content">Skip to main content</a><nav aria-label="Main navigation" class="navbar bg-dark navbar-expand-lg fixed-top" data-bs-theme="dark"><div class="container-fluid">
+<a aria-label="AROC home" class="navbar-brand" href="index.html"><img alt="AROC" height="61" src="data/images/ArocLogo-icon.png" width="63"/></a>
+<button aria-controls="navbarToggler" aria-expanded="false" aria-label="Toggle navigation" class="navbar-toggler" data-bs-target="#navbarToggler" data-bs-toggle="collapse" type="button"><span class="navbar-toggler-icon"></span></button>
+<div class="collapse navbar-collapse" id="navbarToggler"><ul class="navbar-nav me-auto"><li class="nav-item dropdown"><a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Features</a><ul class="dropdown-menu"><li><a class="dropdown-item" href="#features">Features overview</a></li><li><hr class="dropdown-divider"/></li><li><a class="dropdown-item" href="pages/motion-primitive-based-control/index.html">Motion Primitive Based Control</a></li><li><a class="dropdown-item" href="pages/model-predictive-control/index.html">Model Predictive Control</a></li><li><a class="dropdown-item" href="pages/motion-planning/index.html">Motion Planning</a></li><li><a class="dropdown-item" href="pages/safe-terminal-regions/index.html">Safe Terminal Regions</a></li><li><a class="dropdown-item" href="pages/conformant-synthesis/index.html">Conformant Synthesis</a></li></ul></li>
+<li class="nav-item"><a class="nav-link" href="#get-started">Get Started</a></li><li class="nav-item"><a class="nav-link" href="#examples">Examples</a></li><li class="nav-item"><a class="nav-link" href="#videos">Videos</a></li><li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li></ul>
+<ul class="navbar-nav"><li class="nav-item"><a class="nav-link" href="https://github.com/TUMcps/AROC"><i aria-hidden="true" class="bi bi-github"></i>GitHub</a></li><li class="nav-item"><a class="nav-link" href="manual/index.html"><i aria-hidden="true" class="bi bi-file-earmark-text-fill"></i>Manual</a></li><li class="nav-item"><a class="nav-link" href="pages/publications/index.html"><i aria-hidden="true" class="bi bi-journal-text"></i>Publications</a></li><li class="nav-item"><a class="nav-link" href="pages/archive/index.html"><i aria-hidden="true" class="bi bi-archive-fill"></i>Archive</a></li></ul></div></div></nav><main class="container" id="main-content" tabindex="-1"><header class="hero"><img alt="AROC" class="hero-logo" height="51" src="data/images/ArocLogo.svg" width="240"/><h1>A MATLAB Toolbox for Reachset Optimal Control.</h1>
+<nav aria-label="AROC resources" class="hero-links">
+<a class="hero-resource" href="https://github.com/TUMcps/AROC"><span><i aria-hidden="true" class="bi bi-github"></i>GitHub</span> <span>TUMcps/AROC</span></a>
+<a class="hero-resource" href="https://tumcps.github.io/AROC/data/AROC_2026.zip"><span>Download</span> <span>2026 ZIP</span></a>
+<a aria-label="Manual PDF for AROC 2026" class="hero-resource" href="data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25"><span>Manual</span> <span>PDF</span></a>
+<a class="hero-resource" href="https://github.com/TUMcps/AROC/commits/main/"><span>History</span> <span>Commits</span></a>
+</nav>
+<div class="hero-abstract"><p>AROC uses <a href="https://tumcps.github.io/CORA/">CORA</a> for reachability analysis. It can design controllers for reusable maneuvers offline or verify a predictive controller online. A maneuver automaton connects compatible maneuvers, terminal regions provide a way to continue safely after a prediction horizon, and conformant synthesis fits model uncertainty from measured trajectories.</p><p class="method-sources"><a href="data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=10">Reach-avoid formulation in the AROC Manual</a> · <a href="https://doi.org/10.1145/3447928.3456703">AROC toolbox paper</a> · <a href="https://tumcps.github.io/CORA/">CORA</a></p></div></header>
+<section aria-labelledby="features-title" class="site-features" id="features"><h2 id="features-title">Features</h2><article class="feature-row" id="motion-primitive-based-control"><div><h3>Motion Primitive Based Control</h3><p>A motion primitive is a short maneuver with a feedback controller and a set of admissible initial states. AROC verifies the possible states along each maneuver offline so compatible primitives can be reused online. The animation shows the reachable sets and sample trajectories for one right turn.</p><div class="feature-actions"><a aria-label="Read more about motion primitive based control" class="btn btn-outline-primary" href="pages/motion-primitive-based-control/index.html">Read more</a></div></div><figure><div class="result-animation animation-compact" data-autoplay="true" data-preview="true" data-source="data/animations/example_optBasedContr_car.json?v=4bf01cc03a3b"><a aria-label="View the car turning example and MATLAB code" class="feature-animation-link" href="pages/optimization-based-control/index.html#animation"><img alt="Simulated car trajectories and reachable sets in the position plane" height="736" loading="lazy" src="data/animations/example_optBasedContr_car-poster.svg?v=21a1dd30a788" width="929"/></a><div class="animation-legend animation-poster-legend"><span><i aria-hidden="true" style="background:#b3b3b3"></i>Reachable tube</span><span><i aria-hidden="true" style="background:rgba(0,0,255,.2);box-shadow:inset 0 0 0 .5px #0000ff"></i>Time-point reachable sets</span><span><i aria-hidden="true" style="background:#ffffff;box-shadow:inset 0 0 0 .5px #000000"></i>Initial set</span><span><i aria-hidden="true" style="background:#000000"></i>Simulated trajectories</span></div></div><figcaption class="preview-heading"><span>Optimization-based control for a car right turn</span><div class="preview-playback"></div></figcaption></figure></article><article class="feature-row" id="model-predictive-control"><div><h3>Model Predictive Control</h3><p>Reachset MPC checks possible future states under a candidate control law before applying it. In the reactor example, the reachable sets and a simulated trajectory are shown as offsets from the equilibrium concentration (0.5 mol/L) and temperature (350 K). The green set is the terminal region.</p><div class="feature-actions"><a aria-label="Read more about model predictive control" class="btn btn-outline-primary" href="pages/model-predictive-control/index.html">Read more</a></div></div><figure><div class="result-animation animation-compact" data-autoplay="true" data-preview="true" data-source="data/animations/example_reachsetMPC_stirredTankReactor1.json?v=f5576d6f2c02"><a aria-label="Open the stirred tank reactor example and MATLAB code" class="feature-animation-link" href="pages/model-predictive-control/index.html#stirredtankreactor"><img alt="Reactor trajectory, reachable sets, and terminal region in the concentration and temperature plane" height="525" loading="lazy" src="data/animations/example_reachsetMPC_stirredTankReactor1-poster.svg?v=1ceafd107a24" width="700"/></a><div class="animation-legend animation-poster-legend"><span><i aria-hidden="true" style="background:#b3b3b3"></i>Reachable tube</span><span><i aria-hidden="true" style="background:rgba(0,0,255,.2);box-shadow:inset 0 0 0 .5px #0000ff"></i>Time-point reachable sets</span><span><i aria-hidden="true" style="background:rgba(100,182,100,.8)"></i>Terminal region</span><span><i aria-hidden="true" style="background:#ff0000"></i>Simulated trajectory</span></div></div><figcaption class="preview-heading"><span>Reachset MPC for a stirred tank reactor</span><div class="preview-playback"></div></figcaption></figure></article><article class="feature-row" id="motion-planning"><div><h3>Motion Planning</h3><p>A maneuver automaton connects primitives whose verified final sets fit the next initial set. The planner checks where the vehicle could be over time against obstacle occupancy. AROC provides interfaces to CommonRoad and CommonOcean for road and marine scenarios. The animation shows a road plan around a moving obstacle.</p><div class="feature-actions"><a aria-label="Read more about motion planning" class="btn btn-outline-primary" href="pages/motion-planning/index.html">Read more</a></div></div><figure><div class="result-animation animation-compact" data-autoplay="true" data-playback-rate="1.5" data-preview="true" data-source="data/animations/example_maneuverAutomaton_car1.json?v=2a981ec98ab0"><a aria-label="View the CommonRoad car planning example and MATLAB code" class="feature-animation-link" href="pages/motion-planning/index.html#animation"><img alt="Planned occupancies for the car and a moving obstacle in a road scenario" height="1062" loading="lazy" src="data/animations/example_maneuverAutomaton_car1-poster.svg?v=e73a733077a4" width="1375"/></a><div class="animation-legend animation-poster-legend"><span><i aria-hidden="true" style="background:#00b300;box-shadow:inset 0 0 0 .5px #000000"></i>Planned occupancy</span><span><i aria-hidden="true" style="background:#0000ff;box-shadow:inset 0 0 0 .5px #000000"></i>Occupancy at shown time</span><span><i aria-hidden="true" style="background:#ff8080"></i>Dynamic obstacles</span></div></div><figcaption class="preview-heading"><span>CommonRoad car plan with a moving obstacle</span><div class="preview-playback"></div></figcaption></figure></article><article class="feature-row" id="safe-terminal-regions"><div><h3>Safe Terminal Regions</h3><p>A terminal region gives predictive control a set of states from which a local feedback law can continue safely. The verification checks state and input constraints for the modeled disturbances. In the double-integrator example, ten simulated trajectories return to the blue target set by 1 s.</p><div class="feature-actions"><a aria-label="Read more about safe terminal regions" class="btn btn-outline-primary" href="pages/safe-terminal-regions/index.html">Read more</a></div></div><figure><div class="result-animation animation-compact" data-autoplay="true" data-playback-rate="1.5" data-preview="true" data-source="data/animations/example_termReg_linSys_doubleIntegrator.json?v=7819b2701847"><a aria-label="View the double-integrator example and MATLAB code" class="feature-animation-link" href="pages/safe-terminal-regions/index.html#animation"><img alt="Fixed zonotopic terminal region, target set, and ten simulated position-velocity trajectories" height="450" loading="lazy" src="data/animations/example_termReg_linSys_doubleIntegrator-poster.svg?v=82f226f3d579" width="760"/></a><div class="animation-legend animation-poster-legend"><span><i aria-hidden="true" style="background:rgba(67,129,75,.2);box-shadow:inset 0 0 0 .5px #43814b"></i>Terminal region</span><span><i aria-hidden="true" style="background:rgba(36,90,154,.12);box-shadow:inset 0 0 0 .5px #245a9a"></i>Target set</span><span><i aria-hidden="true" style="background:#c65729"></i>Simulated trajectories</span></div></div><figcaption class="preview-heading"><span>Double integrator with a fixed zonotopic terminal region</span><div class="preview-playback"></div></figcaption></figure></article><article class="feature-row" id="conformant-synthesis"><div><h3>Conformant Synthesis</h3><p>Conformant synthesis estimates uncertainty bounds around a model from recorded trajectories and inputs. The plot overlays the fitted model's reachable sets with one lead-vehicle trajectory used to estimate those bounds.</p><div class="feature-actions"><a aria-label="Read more about conformant synthesis" class="btn btn-outline-primary" href="pages/conformant-synthesis/index.html">Read more</a></div></div><figure><div class="result-animation animation-compact" data-autoplay="true" data-preview="true" data-source="data/animations/example_conformantSynthesis_platoon.json?v=e18ed45bd362"><a aria-label="View the vehicle platoon example and MATLAB code" class="feature-animation-link" href="pages/conformant-synthesis/index.html#animation"><img alt="Measured lead-vehicle position and velocity overlaid with fitted-model reachable sets" height="525" loading="lazy" src="data/animations/example_conformantSynthesis_platoon-poster.svg?v=026a92d06a67" width="700"/></a><div class="animation-legend animation-poster-legend"><span><i aria-hidden="true" style="background:#999999"></i>Fitted-model reachable sets</span><span><i aria-hidden="true" style="background:#000000"></i>Measured trajectory</span></div></div><figcaption class="preview-heading"><span>Vehicle platoon with a fitted interval model</span><div class="preview-playback"></div></figcaption></figure></article></section><section class="home-section" id="get-started">
+<h2>Get Started</h2>
+<ol id="downloads">
+<li>Install <a href="https://www.mathworks.com/products/matlab.html">MATLAB</a>.</li>
+<li>Download <a href="https://tumcps.github.io/AROC/data/AROC_2026.zip">AROC 2026 (.zip)</a> or clone <a href="https://github.com/TUMcps/AROC">the GitHub repository</a>.</li>
+<li>Install <a href="https://tumcps.github.io/CORA/">CORA</a>, <a href="https://yalmip.github.io/tutorial/installation/">YALMIP</a>, and <a href="https://web.casadi.org/get/">CasADi</a>. See <a href="data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=6">Section 1.2 of the AROC manual</a> for the versions tested with AROC 2026.</li>
+<li>Set up the MATLAB interface for your solver. The manual recommends <a href="https://docs.mosek.com/latest/toolbox/install-interface.html">MOSEK</a> or <a href="https://docs.gurobi.com/projects/optimizer/en/current/reference/matlab/setup.html">Gurobi</a>. The dependency check below reports MOSEK availability.</li>
+<li>Replace each placeholder below with the full path to its installation folder, then run the commands in MATLAB.</li>
+</ol>
+<div class="setup-code example-code">
+<div class="example-code-toolbar">
+<h3>MATLAB setup commands</h3>
+<button class="btn btn-sm btn-outline-secondary copy-matlab-code" hidden="" type="button">Copy code</button>
 </div>
-<div class="wrapper row3">
-  <div id="container" class="clear">
-    <!-- main content -->
-    <div id="content">
-      <!-- section 2 -->
-      <section>
-        <!-- article 1 -->
-        <article>
-          <h1 style="color:black;">Toolbox Description</h1>
-          <p style="color:black;"> The Automated Reachset Optimal Control (AROC) toolbox automatically constructs formally verified controllers for solving reach-avoid problems using reachability analysis. The toolbox considers general nonlinear systems with disturbances and input constraints. AROC is implemented in MATLAB, and the <a href="https://cora.in.tum.de" style="color:DodgerBlue;" target="_blank">CORA</a> toolbox is used to calculate reachable sets. The following points summarize the main capabilities of the AROC toolbox:</p>
-        </article>
-        <!-- / articles -->
-      </section>
-      <!-- section 2 -->
-      <section id="latest">
-        <ul>
-          <li>
-            <article class="clear">
-              <figure><img src="images/MotionPrimitiveBasedControl.png" alt="">
-                <figcaption>
-                  <h2 style="color:black;">Motion Primitive Based Control</h2>
-                  <p style="color:black;">For motion prmitive based control optimial controllers for many motion primitives are synthesized offline and then applied for online control using a maneuver automaton. Currently, the three motion primitive based control algorithms <I>optimization based control</I>, <I>convex interpolation control</I>, and <I>generator space control</I> are implemented.</p>
-                </figcaption>
-              </figure>
-            </article>
-          </li>
-          <li>
-            <article class="clear">
-              <figure><img src="images/ModelPredictiveControl.png" alt="">
-                <figcaption>
-                  <h2 style="color:black;">Model Predictive Control</h2>
-                  <p style="color:black;">For model predictive control the controller is constructed and verified at runtime, where the computation time required for the optimization based construction of the controller as well as the verification with reachability analysis is explicitely considered by the algorithm. </p>
-                </figcaption>
-              </figure>
-            </article>
-          </li>
-	  <li>
-            <article class="clear">
-              <figure><img src="images/MotionPlanning.png" alt="">
-                <figcaption>
-                  <h2 style="color:black;">Motion Planning</h2>
-                  <p style="color:black;">AROC contains an implementation of a maneuver automaton, which can be applied for online control using the motion primitives constructed offline. For autonomous road and marine traffic applications the toolbox provides interfaces to <a href="https://commonroad.in.tum.de" style="color:DodgerBlue;" target="_blank">CommonRoad</a> and <a href="https://commonocean.cps.cit.tum.de" style="color:DodgerBlue;" target="_blank">CommonOcean</a>, making it easy to test the algorithms on different traffic scenarios.</p>
-                </figcaption>
-              </figure>
-            </article>
-          </li>
-          <li>
-            <article class="clear">
-              <figure><img src="images/TerminalRegion.png" alt="">
-                <figcaption>
-                  <h2 style="color:black;">Safe Terminal Regions</h2>
-                  <p style="color:black;">Also algorithms for constructing controllers that stabilize a system around a given equilibrium point and aim to maximize the size of the corresponding safe terminal region are part of AROC. The resulting terminal regions are well suited to be used in combination with model predictive control approaches.</p>
-                </figcaption>
-              </figure>
-            </article>
-          </li>	
-          <li class="last">
-            <article class="clear">
-              <figure><img src="images/ConformantSynthesis.png" alt="">
-                <figcaption>
-                  <h2 style="color:black;">Conformant Synthesis</h2>
-                  <p style="color:black;">To guarantee that the synthesized controllers are safe for the real system and not just for a given model we require over-approximative models that enclose all possible behaviors of the real system. The conformant synthesis algorithms in AROC can be used to construct such over-approximative models automatically from measurements of the real system.</p>
-                </figcaption>
-              </figure>
-            </article>
-          </li>	
-        </ul>
-      </section>
-      <!-- videos -->
-      <section id="latest" class="last">
-	<p style="color:white;">PLACEHOLDER</p>
-	<h1 style="color:black;">Videos</h1>
-	<p style="color:white;"></p>
-	<a href="https://www.youtube.com/watch?v=SSC18OHlkZU" style="color:DodgerBlue;font-size:120%" target="_blank">&nbsp;&nbsp;&nbsp;&nbsp;Conference Presentation (HSCC 2021)</a>
-	<p style="color:white;"></p>
-        <a href="https://www.youtube.com/watch?v=0E2nTTZiYME" style="color:DodgerBlue;font-size:120%" target="_blank">&nbsp;&nbsp;&nbsp;&nbsp;AROC in Action</a>
-      </section>
-      <!-- publications -->
-      <section id="latest" class="last">
-	<p style="color:white;">PLACEHOLDER</p>
-	<h1 style="color:black;">Publications</h1>
-	<p style="color:white;"></p>
- 	<table style="width:100%">
-	  <tr valign="top">
-	    <td align="middle" style="color:black;" width="5%">
-		[<a name="Schürmann2017a" style="color:black;">1</a>]
-	    </td>
-	    <td style="color:black;">
-	     	N.&nbsp;Kochdumper, F.&nbsp;Gruber, B.&nbsp;Schürmann, V.&nbsp;Gaßmann, M.&nbsp;Klischat, and M.&nbsp;Althoff.
- 		AROC: A Toolbox for Automated Reachset Optimal Controller Synthesis
- 		In <em>Proc. of the International Conference on Hybrid Systems: Computation and Control</em>, 2021.
-		[&nbsp;<a href="https://mediatum.ub.tum.de/export/1615633/bibtex" style="color:DodgerBlue;" target="_blank">.bib</a>&nbsp;| 
-		<a href="https://mediatum.ub.tum.de/doc/1615633/m6mc7276fyqq0wdaxs1isocwo.ArocToolPaper.pdf" style="color:DodgerBlue;" target="_blank">.pdf</a>&nbsp;]
-	    </td>
-	  </tr>
-	</table>
-      </section>
-    </div>
-    <!-- right column -->
-    <aside id="right_column">
-      <h2 class="title" style="color:black;">Downloads</h2>
-      <nav>
-        <ul>
-          <li><a href="https://tumcps.github.io/AROC/data/AROC_2026.zip">AROC Toolbox (.zip | Release 2026)</a></li>
-          <li><a href="https://tumcps.github.io/AROC/data/Aroc2026Manual.pdf" target="_blank">AROC Manual (Release 2026)</a></li>
-          <li><a href="https://github.com/TUMcps/AROC" target="_blank">Repository</a></li>
-          <!--<li><a href="https://de.mathworks.com/matlabcentral/fileexchange/81923-aroc" target="_blank">MATLAB Central</a></li> -->
-        </ul>
-      </nav>
-      <!-- /nav -->
-      <h2 class="title" style="color:black;">Archive</h2>
-      <nav>
-        <ul>
-          <li><a href="https://tumcps.github.io/AROC/data/AROC_2022.zip">AROC Toolbox (.zip | Release 2022)</a></li>
-	        <li><a href="https://tumcps.github.io/AROC/data/AROC_2022.mltbx">AROC Toolbox (.mltbx | Release 2022)</a></li>
-          <li><a href="https://tumcps.github.io/AROC/data/Aroc2022Manual.pdf" target="_blank">AROC Manual (Release 2022)</a></li>
-          <li><a href="https://tumcps.github.io/AROC/data/AROC_2020.zip">AROC Toolbox (.zip | Release 2020)</a></li>
-	  <li><a href="https://tumcps.github.io/AROC/data/AROC_2020.mltbx">AROC Toolbox (.mltbx | Release 2020)</a></li>
-          <li><a href="https://tumcps.github.io/AROC/data/Aroc2020Manual.pdf" target="_blank">AROC Manual (Release 2020)</a></li>
-        </ul>
-      </nav>
-      <!-- /nav -->
-      <h2 class="title" style="color:black;">Get In Contact</h2>
-      <section class="last">
-        <nav>
-        <ul>
-          <li><a href="https://scholar.google.de/citations?user=xJQUgWsAAAAJ" target="_blank">Niklas Kochdumper (Dr.)</a></li>
-	        <li><a href="https://www.ce.cit.tum.de/air/people/victor-gassmann-msc/" target="_blank">Victor Gaßmann (Dr.-Ing.)</a></li>
-          <li><a href="https://www.ce.cit.tum.de/air/people/lukas-schaefer/" target="_blank">Lukas Schäfer (M.Sc.)</a></li>
-	        <li><a href="https://www.ce.cit.tum.de/en/air/people/felix-gruber-msc/" target="_blank">Felix Gruber (Dr.-Ing.)</a></li>
-	        <li><a href="https://www.researchgate.net/profile/Moritz-Klischat" target="_blank">Moritz Klischat (Dr.-Ing.)</a></li>
-	        <li><a href="https://scholar.google.com.ua/citations?user=jzApyW0AAAAJ&hl=fr" target="_blank">Adrian Kulmburg (M.Sc.)</a></li>
-	        <li><a href="https://www.researchgate.net/scientific-contributions/Bastian-Schuermann-2082953721" target="_blank">Bastian Schürmann (Dr.-Ing.)</a></li>
-	        <li><a href="https://www.ce.cit.tum.de/cps/members/yongkuan-zhang-msc/" target="_blank">Yongkuan Zhang (M.Sc.)</a></li>
-	        <li><a href="https://www.ce.cit.tum.de/air/people/prof-dr-ing-matthias-althoff/" target="_blank">Matthias Althoff (Prof. Dr.-Ing.)</a></li>
-	        <li><a href="https://www.ce.cit.tum.de/cps/home/" target="_blank">Research Group</a></li>
-        </ul>
-      </nav>
-      </section>
-      <!-- /section -->
-    </aside>
-    <!-- / content body -->
-  </div>
+<span class="copy-status" role="status"></span>
+<pre aria-label="MATLAB setup commands" tabindex="0"><code>addpath(genpath('path_to_CORA'))
+addpath(genpath('path_to_YALMIP'))
+addpath('path_to_CasADi')
+addpath(genpath('path_to_AROC'))
+checkAROCdependencies</code></pre>
 </div>
-<!-- footer -->
-<div class="wrapper row3">
-  <footer id="footer" class="clear">
-    <p class="fl_left">Copyright &copy; 2022 - All Rights Reserved - <a href="https://www.tum.de/en/" target="_blank">Technische Universit&auml;t M&uuml;nchen</a></p>
-    <p class="fl_right">Website by <a href="https://www6.in.tum.de/people/niklas-kochdumper-msc/" target="_blank">Niklas Kochdumper & <a href="http://www.os-templates.com/" title="Free Website Templates" target="_blank">OS Templates</a></p>
-  </footer>
+<div class="setup-code example-code">
+<div class="example-code-toolbar">
+<h3>Run the <a href="pages/lin-sys-mpc/index.html#animation">double-integrator example</a></h3>
+<button class="btn btn-sm btn-outline-secondary copy-matlab-code" hidden="" type="button">Copy command</button>
 </div>
-</body>
-</html>
+<p>Run this command in MATLAB with licensed MOSEK and Control System Toolbox.</p>
+<span class="copy-status" role="status"></span>
+<pre aria-label="MATLAB command for the double-integrator example" tabindex="0"><code>example_linSysMPC_doubleIntegrator</code></pre>
+</div>
+</section>
+<section class="home-section" id="examples">
+<h2>Examples</h2>
+<p>The examples show three parts of reach-avoid control in practice. Explore a verified turning maneuver, online prediction for a stirred tank reactor, and the fit of uncertainty bounds to vehicle data.</p>
+<div class="featured-examples" id="animations">
+<article class="featured-example">
+<div class="result-animation animation-compact" data-autoplay="true" data-preview="true" data-source="data/animations/example_optBasedContr_car.json?v=4bf01cc03a3b">
+<a aria-label="Open the car turning maneuver example and MATLAB code" class="feature-animation-link" href="pages/optimization-based-control/index.html#animation"><img alt="Car right-turn trajectories and reachable sets" loading="lazy" src="data/animations/example_optBasedContr_car-poster.svg?v=21a1dd30a788"/></a>
+<div class="animation-legend animation-poster-legend"><span><i aria-hidden="true" style="background:#b3b3b3"></i>Reachable tube</span><span><i aria-hidden="true" style="background:rgba(0,0,255,.2);box-shadow:inset 0 0 0 .5px #0000ff"></i>Time-point reachable sets</span><span><i aria-hidden="true" style="background:#ffffff;box-shadow:inset 0 0 0 .5px #000000"></i>Initial set</span><span><i aria-hidden="true" style="background:#000000"></i>Simulated trajectories</span></div></div>
+<header class="preview-heading"><h3>Car turning maneuver</h3><div class="preview-playback"></div></header>
+<p class="featured-example-description">Simulated car trajectories and reachable sets for an optimization-based right turn.</p>
+<p class="featured-example-link"><a aria-label="View the car turning maneuver example and MATLAB script" href="pages/optimization-based-control/index.html#animation">View example and MATLAB script</a></p>
+</article>
+<article class="featured-example">
+<div class="result-animation animation-compact" data-autoplay="true" data-preview="true" data-source="data/animations/example_reachsetMPC_stirredTankReactor1.json?v=f5576d6f2c02">
+<a aria-label="Open the stirred tank reactor example and MATLAB code" class="feature-animation-link" href="pages/model-predictive-control/index.html#stirredtankreactor"><img alt="Stirred tank reactor trajectory in concentration and temperature coordinates" loading="lazy" src="data/animations/example_reachsetMPC_stirredTankReactor1-poster.svg?v=1ceafd107a24"/></a>
+<div class="animation-legend animation-poster-legend"><span><i aria-hidden="true" style="background:#b3b3b3"></i>Reachable tube</span><span><i aria-hidden="true" style="background:rgba(0,0,255,.2);box-shadow:inset 0 0 0 .5px #0000ff"></i>Time-point reachable sets</span><span><i aria-hidden="true" style="background:rgba(100,182,100,.8)"></i>Terminal region</span><span><i aria-hidden="true" style="background:#ff0000"></i>Simulated trajectory</span></div></div>
+<header class="preview-heading"><h3>Stirred tank reactor</h3><div class="preview-playback"></div></header>
+<p class="featured-example-description">Track concentration and temperature offsets <math><msub><mi>C</mi><mi>A</mi></msub><mo>−</mo><mn>0.5</mn></math> and <math><mi>T</mi><mo>−</mo><mn>350</mn></math> under nonlinear reachset MPC.</p>
+<p class="featured-example-link"><a aria-label="View the stirred tank reactor example and MATLAB script" href="pages/model-predictive-control/index.html#stirredtankreactor">View example and MATLAB script</a></p>
+</article>
+<article class="featured-example">
+<div class="result-animation animation-compact" data-autoplay="true" data-preview="true" data-source="data/animations/example_conformantSynthesis_platoon.json?v=e18ed45bd362">
+<a aria-label="Open the vehicle platoon example and MATLAB code" class="feature-animation-link" href="pages/conformant-synthesis/index.html#animation"><img alt="Lead-vehicle measurement trajectory and fitted-model reachable sets" loading="lazy" src="data/animations/example_conformantSynthesis_platoon-poster.svg?v=026a92d06a67"/></a>
+<div class="animation-legend animation-poster-legend"><span><i aria-hidden="true" style="background:#999999"></i>Fitted-model reachable sets</span><span><i aria-hidden="true" style="background:#000000"></i>Measured trajectory</span></div></div>
+<header class="preview-heading"><h3>Vehicle platoon</h3><div class="preview-playback"></div></header>
+<p class="featured-example-description">Compare the first trajectory used to fit the interval model with its reachable sets.</p>
+<p class="featured-example-link"><a aria-label="View the vehicle platoon example and MATLAB script" href="pages/conformant-synthesis/index.html#animation">View example and MATLAB script</a></p>
+</article>
+</div><ul class="example-resources list-inline">
+<li class="list-inline-item"><a href="https://github.com/TUMcps/AROC/tree/main/examples">MATLAB examples on GitHub</a></li>
+</ul></section>
+<section aria-labelledby="videos-title" class="home-section" id="videos">
+<h2 id="videos-title">Videos</h2>
+<ul class="list-inline d-flex flex-wrap gap-3 mb-0">
+<li class="list-inline-item me-0" id="conference-presentation-2021"><a class="btn btn-outline-primary" href="https://www.youtube.com/watch?v=SSC18OHlkZU">Conference Presentation (HSCC 2021)</a></li>
+<li class="list-inline-item me-0" id="aroc-in-action"><a class="btn btn-outline-primary" href="https://www.youtube.com/watch?v=0E2nTTZiYME">AROC in Action</a></li>
+</ul>
+</section>
+<section aria-labelledby="publications-title" class="home-section" id="publications">
+<h2 id="publications-title">Publications</h2>
+<article aria-labelledby="toolbox-paper-title">
+<h3 id="toolbox-paper-title">AROC: A Toolbox for Automated Reachset Optimal Controller Synthesis</h3>
+<p>N. Kochdumper, F. Gruber, B. Schürmann, V. Gaßmann, M. Klischat, and M. Althoff.<br/><em>24th International Conference on Hybrid Systems: Computation and Control (HSCC)</em>, 2021.</p>
+<ul class="list-inline d-flex flex-wrap gap-3 mb-0">
+<li class="list-inline-item me-0"><a href="https://mediatum.ub.tum.de/doc/1615633/1615633.pdf">PDF</a></li>
+<li class="list-inline-item me-0"><a download="aroc-2021.bib" href="data/bib/aroc-2021.bib">BibTeX</a></li>
+<li class="list-inline-item me-0"><a href="https://doi.org/10.1145/3447928.3456703">DOI</a></li>
+<li class="list-inline-item me-0"><a href="pages/publications/index.html">All publications</a></li>
+</ul>
+</article>
+</section>
+<section class="home-section" id="contact"><h2>Contact</h2><p>Contact the <a href="https://www.ce.cit.tum.de/en/cps/contact/">Cyber-Physical Systems group at TUM</a> for research inquiries or use <a href="https://github.com/TUMcps/AROC/issues">GitHub Issues</a> for software questions.</p><p>AROC is developed by Niklas Kochdumper, Felix Gruber, Bastian Schürmann, Victor Gaßmann, Moritz Klischat, Lukas Schäfer, Adrian Kulmburg, Yongkuan Zhang, and Matthias Althoff, as credited in the 2026 manual.</p></section><footer class="site-footer"><p>AROC · Reachset Optimal Control · Technische Universität München</p><p>Website by Niklas Kochdumper, Yongkuan Zhang, and Wei-Chi Huang. Original template: <a href="https://web.archive.org/web/20191207092242/https://www.os-templates.com/free-basic-html5-templates/basic-73">OS Templates</a>.</p><a href="https://www.tum.de/en/">Technische Universität München</a><p>If you have any suggestions for improving this website, please feel free to contact <a href="mailto:yongkuan.zhang@tum.de">yongkuan.zhang@tum.de</a>.</p></footer></main><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script><script src="scripts/site.js?v=7888ab1f75"></script><script defer="" src="scripts/result-animation.js?v=def39af0ef"></script></body></html>

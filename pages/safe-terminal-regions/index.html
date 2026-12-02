@@ -1,0 +1,520 @@
+
+<!DOCTYPE html>
+
+<html data-bs-theme="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Safe Terminal Regions | AROC</title>
+<meta content="AROC team, Technische Universität München" name="author"/>
+<meta content="AROC toolbox: verified controller synthesis, model predictive control, motion planning, and safe terminal regions." name="description"/>
+<meta content="AROC, controller synthesis, reachability analysis, MATLAB, model predictive control" name="keywords"/>
+<link href="../../data/images/ArocLogo-icon.png" rel="icon" type="image/x-icon"/>
+<!-- Compatibility Mode -->
+<meta content="ie=edge" http-equiv="X-UA-Compatible"/>
+<!-- Font Newsreader-->
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader@4.5.10/index.min.css " rel="stylesheet"/>
+<!-- Bootstrap css-->
+<link crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" rel="stylesheet"/>
+<link href="../../styles/css.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+<!-- Timeline -->
+<link href="../../styles/timeline.css" rel="stylesheet"/>
+<link href="../../styles/refresh.css?v=bc991cb593" rel="stylesheet"/><link href="../../styles/cora-theme.css?v=0b8a6a88e5" rel="stylesheet"/></head>
+<body>
+<a class="skip-link" href="#safe-terminal-regions">Skip to main content</a><nav aria-label="Main navigation" class="navbar bg-dark navbar-expand-lg fixed-top" data-bs-theme="dark"><div class="container-fluid">
+<a aria-label="AROC home" class="navbar-brand" href="../../index.html"><img alt="AROC" decoding="async" height="61" loading="lazy" src="../../data/images/ArocLogo-icon.png" width="63"/></a>
+<button aria-controls="navbarToggler" aria-expanded="false" aria-label="Toggle navigation" class="navbar-toggler" data-bs-target="#navbarToggler" data-bs-toggle="collapse" type="button"><span class="navbar-toggler-icon"></span></button>
+<div class="collapse navbar-collapse" id="navbarToggler"><ul class="navbar-nav me-auto"><li class="nav-item dropdown"><a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Features</a><ul class="dropdown-menu"><li><a class="dropdown-item" href="../../index.html#features">Features overview</a></li><li><hr class="dropdown-divider"/></li><li><a class="dropdown-item" href="../../pages/motion-primitive-based-control/index.html">Motion Primitive Based Control</a></li><li><a class="dropdown-item" href="../../pages/model-predictive-control/index.html">Model Predictive Control</a></li><li><a class="dropdown-item" href="../../pages/motion-planning/index.html">Motion Planning</a></li><li><a aria-current="page" class="dropdown-item active" href="../../pages/safe-terminal-regions/index.html">Safe Terminal Regions</a></li><li><a class="dropdown-item" href="../../pages/conformant-synthesis/index.html">Conformant Synthesis</a></li></ul></li>
+<li class="nav-item"><a class="nav-link" href="../../index.html#get-started">Get Started</a></li><li class="nav-item"><a class="nav-link" href="../../index.html#examples">Examples</a></li><li class="nav-item"><a class="nav-link" href="../../index.html#videos">Videos</a></li><li class="nav-item"><a class="nav-link" href="../../index.html#contact">Contact</a></li></ul>
+<ul class="navbar-nav"><li class="nav-item"><a class="nav-link" href="https://github.com/TUMcps/AROC"><i aria-hidden="true" class="bi bi-github"></i>GitHub</a></li><li class="nav-item"><a class="nav-link" href="../../manual/index.html"><i aria-hidden="true" class="bi bi-file-earmark-text-fill"></i>Manual</a></li><li class="nav-item"><a class="nav-link" href="../../pages/publications/index.html"><i aria-hidden="true" class="bi bi-journal-text"></i>Publications</a></li><li class="nav-item"><a class="nav-link" href="../../pages/archive/index.html"><i aria-hidden="true" class="bi bi-archive-fill"></i>Archive</a></li></ul></div></div></nav>
+<main class="container method-page" id="safe-terminal-regions" tabindex="-1"><nav aria-label="Breadcrumb" class="method-trail"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../index.html#features">Features</a></li><li aria-current="page" class="breadcrumb-item active">Safe Terminal Regions</li></ol></nav>
+<div class="method-intro">
+<div class="feature-intro">
+<h1>Safe Terminal Regions</h1>
+<p>A safe terminal region is a set of states that a terminal controller can drive back into the region in finite time while respecting state and input limits under the modeled uncertainty. AROC’s MPC methods use these regions as targets for finite-horizon predictions.</p>
+</div>
+</div>
+<nav aria-labelledby="example-index-title" class="method-index">
+<p class="example-index-label" id="example-index-title">On this page</p>
+<div class="method-index-links">
+<ul aria-label="Theory and methods" class="list-inline mb-0">
+<li class="list-inline-item"><a href="#method-theory-title">Theory</a></li>
+<li class="list-inline-item"><a href="#core-equations">Finite-time return condition</a></li>
+</ul>
+<ul aria-label="Examples" class="list-inline example-index mb-0">
+<li class="list-inline-item"><a href="#animation">Double integrator</a></li>
+<li class="list-inline-item"><a href="#cart-comparison">Cart comparison</a></li>
+<li class="list-inline-item"><a href="#discrete-time-cart">Discrete-time cart</a></li>
+<li class="list-inline-item"><a href="#robot-arm">Robot arm</a></li>
+<li class="list-inline-item"><a href="#cart-pole">Cart-pole</a></li>
+<li class="list-inline-item"><a href="#subpaving">Subpaving</a></li>
+</ul>
+</div>
+</nav>
+<section aria-labelledby="method-theory-title" class="method-theory">
+<h2 id="method-theory-title">Computing a region and its terminal controller</h2>
+<nav aria-label="Terminal-region methods" class="method-variant-nav">
+<ul class="list-inline mb-0">
+<li class="list-inline-item"><a href="#subpaving-theory">Subpaving</a></li>
+<li class="list-inline-item"><a href="#fixed-terminal-theory">Fixed linear</a></li>
+<li class="list-inline-item"><a href="#implicit-terminal-theory">Implicit linear</a></li>
+<li class="list-inline-item"><a href="#nonlinear-terminal-theory">Linearization and polynomialization</a></li>
+</ul>
+</nav>
+<h3 id="core-equations">Finite-time return condition</h3>
+<figure class="method-equation">
+<div class="equation-display">
+<math display="block">
+<mtable columnalign="left">
+<mtr><mtd><mi>ξ</mi><mo stretchy="false">(</mo><msub><mi>t</mi><mi>f</mi></msub><mo stretchy="false">)</mo><mo>∈</mo><mi>𝒯</mi></mtd></mtr>
+<mtr><mtd>
+<mi>ξ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>∈</mo><mi>𝒳</mi><mo>,</mo><mspace width="0.5em"></mspace>
+<msub><mi>u</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>∈</mo><mi>𝒰</mi><mo>,</mo><mspace width="0.5em"></mspace>
+<mi>t</mi><mo>∈</mo><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><msub><mi>t</mi><mi>f</mi></msub><mo stretchy="false">]</mo>
+</mtd></mtr>
+</mtable>
+</math>
+</div>
+<p><math><mi>ξ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math> is the state along a closed-loop trajectory at elapsed time <math><mi>t</mi></math>. For each initial state in the terminal region <math><mi>𝒯</mi></math>, a positive return time <math><msub><mi>t</mi><mi>f</mi></msub></math> must work for all admissible disturbances and measurement errors. The state must stay within the allowed set <math><mi>𝒳</mi></math> and return to <math><mi>𝒯</mi></math> at <math><msub><mi>t</mi><mi>f</mi></msub></math>. The input from the terminal controller <math><msub><mi>u</mi><mi>c</mi></msub></math> must stay within <math><mi>𝒰</mi></math> for every admissible measured state <math><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math>.</p>
+<figcaption><a href="../../data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=33">AROC Manual, Eq. (14), simplified notation</a></figcaption>
+</figure>
+<h3 id="subpaving-theory">Subpaving</h3>
+<p>Starting with a known safe neighborhood of an equilibrium, AROC subdivides a search domain into boxes. It accepts a box if all trajectories from it can reach the known safe set while satisfying the state and input limits throughout.</p>
+<figure class="method-equation">
+<div class="equation-display">
+<math display="block">
+<msub><mi>u</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo>
+<mo>=</mo><msub><mi>u</mi><mi>eq</mi></msub><mo>+</mo><mi>K</mi><mo stretchy="false">(</mo><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>x</mi><mi>eq</mi></msub><mo stretchy="false">)</mo>
+</math>
+</div>
+<p><math><msub><mi>u</mi><mi>c</mi></msub></math> is the terminal feedback law. It applies the gain <math><mi>K</mi></math> to the difference between the measured state <math><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math> at time <math><mi>t</mi></math> and the equilibrium state <math><msub><mi>x</mi><mi>eq</mi></msub></math>, then adds the equilibrium input <math><msub><mi>u</mi><mi>eq</mi></msub></math>.</p>
+<figcaption><a href="../../data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=33">AROC Manual, Eq. (15)</a></figcaption>
+</figure>
+<figure class="method-equation">
+<div class="equation-display">
+<math display="block">
+<msub><mi>ℛ</mi><msub><mi>u</mi><mi>c</mi></msub></msub><mo stretchy="false">(</mo><msub><mi>t</mi><mi>B</mi></msub><mo>∣</mo><mi>B</mi><mo stretchy="false">)</mo><mo>⊆</mo><msub><mi>𝒯</mi><mi>init</mi></msub>
+</math>
+</div>
+<p><math><mi>B</mi></math> is the candidate box and <math><msub><mi>t</mi><mi>B</mi></msub></math> is the time chosen for its return test. <math><msub><mi>ℛ</mi><msub><mi>u</mi><mi>c</mi></msub></msub><mo stretchy="false">(</mo><msub><mi>t</mi><mi>B</mi></msub><mo>∣</mo><mi>B</mi><mo stretchy="false">)</mo></math> is the set reachable at that time from <math><mi>B</mi></math> under the terminal controller <math><msub><mi>u</mi><mi>c</mi></msub></math>. The test requires the entire set to lie in the known safe region <math><msub><mi>𝒯</mi><mi>init</mi></msub></math>.</p>
+<figcaption><a href="../../data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=34">AROC Manual §4.1</a> · endpoint test in set notation</figcaption>
+</figure>
+<h3 id="fixed-terminal-theory">Linear systems with a fixed target</h3>
+<p>The fixed method assumes exact state measurements. It computes an invariant target set and then optimizes a larger zonotopic region whose states can reach that target.</p>
+<figure class="method-equation">
+<div class="equation-display">
+<math display="block">
+<msub><mi>ℛ</mi><msub><mi>u</mi><mi>c</mi></msub></msub>
+<mo stretchy="false">(</mo><msub><mi>t</mi><mi>f</mi></msub><mo>∣</mo><mi>𝒯</mi><mo stretchy="false">)</mo>
+<mo>⊆</mo><msub><mi>𝒯</mi><mi>fin</mi></msub>
+</math>
+</div>
+<p><math><mi>𝒯</mi></math> is the larger terminal region and <math><msub><mi>u</mi><mi>c</mi></msub></math> is its controller. <math><msub><mi>ℛ</mi><msub><mi>u</mi><mi>c</mi></msub></msub><mo stretchy="false">(</mo><msub><mi>t</mi><mi>f</mi></msub><mo>∣</mo><mi>𝒯</mi><mo stretchy="false">)</mo></math> collects the possible endpoints from <math><mi>𝒯</mi></math> at time <math><msub><mi>t</mi><mi>f</mi></msub></math>, after the chosen number of sampling steps. Every endpoint must lie in the invariant target <math><msub><mi>𝒯</mi><mi>fin</mi></msub></math>.</p>
+<figcaption><a href="../../data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=35">AROC Manual §4.2.1</a> · fixed terminal region in set notation</figcaption>
+</figure>
+<h3 id="implicit-terminal-theory">Linear systems with an implicit region</h3>
+<p>The implicit method optimizes a zonotope or ellipsoid together with the correction inputs. It checks the return condition for the region being optimized and can account for measurement errors.</p>
+<figure class="method-equation">
+<div class="equation-display">
+<math display="block">
+<mtable columnalign="left">
+<mtr><mtd>
+<msub><mi>u</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo>
+<mo>=</mo><mi>K</mi><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo stretchy="false">(</mo><msub><mi>t</mi><mi>i</mi></msub><mo stretchy="false">)</mo>
+<mo>+</mo><msub><mi>c</mi><mrow><mi>u</mi><mo>,</mo><mi>i</mi></mrow></msub>
+<mo>+</mo><msub><mi>G</mi><mrow><mi>u</mi><mo>,</mo><mi>X</mi><mo>,</mo><mi>i</mi></mrow></msub><mi>β</mi>
+<mo>+</mo><msub><mi>G</mi><mrow><mi>u</mi><mo>,</mo><mi>V</mi><mo>,</mo><mi>i</mi></mrow></msub><msub><mi>β</mi><mi>V</mi></msub>
+</mtd></mtr>
+<mtr><mtd><mi>t</mi><mo>∈</mo><mo stretchy="false">(</mo><msub><mi>t</mi><mi>i</mi></msub><mo>,</mo><msub><mi>t</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false">]</mo></mtd></mtr>
+</mtable>
+</math>
+</div>
+<p><math><msub><mi>u</mi><mi>c</mi></msub></math> is the input held from just after sample time <math><msub><mi>t</mi><mi>i</mi></msub></math> through <math><msub><mi>t</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></math>. <math><mi>K</mi></math> is the stabilizing gain applied to the measurement <math><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo stretchy="false">(</mo><msub><mi>t</mi><mi>i</mi></msub><mo stretchy="false">)</mo></math> and <math><msub><mi>c</mi><mrow><mi>u</mi><mo>,</mo><mi>i</mi></mrow></msub></math> is the correction offset for sample <math><mi>i</mi></math>. The coordinates <math><mi>β</mi></math> and <math><msub><mi>β</mi><mi>V</mi></msub></math> describe the initial measurement in terms of the terminal region and the measurement-error set. The matrices <math><msub><mi>G</mi><mrow><mi>u</mi><mo>,</mo><mi>X</mi><mo>,</mo><mi>i</mi></mrow></msub></math> and <math><msub><mi>G</mi><mrow><mi>u</mi><mo>,</mo><mi>V</mi><mo>,</mo><mi>i</mi></mrow></msub></math> map those respective coordinates to input corrections.</p>
+<figcaption><a href="../../data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=36">AROC Manual, Eq. (19)</a></figcaption>
+</figure>
+<h3 id="nonlinear-terminal-theory">Nonlinear systems by linearization or polynomialization</h3>
+<p>Both methods seek a larger zonotopic region around an equilibrium and a controller that returns all reachable states to the region at the next sample. The linearization method bounds the nonlinear remainder and solves a sequence of convex approximations. The polynomialization method uses higher-order dynamics approximations and solves a sequence of polynomial programs.</p>
+<figure class="method-equation">
+<div class="equation-display">
+<math display="block">
+<mtable columnalign="right left">
+<mtr><mtd><munder><mo>max</mo><mrow><mi>𝒯</mi><mo>,</mo><msub><mi>u</mi><mi>c</mi></msub></mrow></munder></mtd><mtd><mi>Volume</mi><mo stretchy="false">(</mo><mi>𝒯</mi><mo stretchy="false">)</mo></mtd></mtr>
+<mtr><mtd><mtext>subject to</mtext></mtd><mtd>
+<mover accent="true"><mi>ℛ</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>Δ</mi><mi>t</mi><mo>,</mo><mi>𝒯</mi><mo>,</mo><msub><mi>u</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo>⊆</mo><mi>𝒯</mi>
+</mtd></mtr>
+<mtr><mtd></mtd><mtd>
+<mover accent="true"><mi>ℛ</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mi>Δ</mi><mi>t</mi><mo stretchy="false">]</mo><mo>,</mo><mi>𝒯</mi><mo>,</mo><msub><mi>u</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo>⊆</mo><mi>𝒳</mi>
+</mtd></mtr>
+<mtr><mtd></mtd><mtd><mo>∀</mo><mi>x</mi><mo>∈</mo><mi>𝒯</mi><mo>,</mo><mspace width="0.5em"></mspace><msub><mi>u</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>∈</mo><mi>𝒰</mi></mtd></mtr>
+</mtable>
+</math>
+</div>
+<p><math><mi>Volume</mi><mo stretchy="false">(</mo><mi>𝒯</mi><mo stretchy="false">)</mo></math> is the size of the candidate terminal region, and <math><msub><mi>u</mi><mi>c</mi></msub></math> is its candidate controller. <math><mi>Δ</mi><mi>t</mi></math> is one sampling interval. <math><mover accent="true"><mi>ℛ</mi><mo>^</mo></mover></math> is an outer bound on the states reachable from <math><mi>𝒯</mi></math> under <math><msub><mi>u</mi><mi>c</mi></msub></math>. The bound at the next sample must lie in <math><mi>𝒯</mi></math>, and the bound over the full interval must lie in the allowed state set <math><mi>𝒳</mi></math>. For every state <math><mi>x</mi></math> in <math><mi>𝒯</mi></math>, the input <math><msub><mi>u</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></math> must lie in the allowed input set <math><mi>𝒰</mi></math>.</p>
+<figcaption><a href="../../data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=38">AROC Manual, Eqs. (20a–d)</a></figcaption>
+</figure>
+<figure class="method-equation">
+<div class="equation-display">
+<math display="block">
+<msub><mi>u</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo>
+<msub><mi>u</mi><mi>eq</mi></msub><mo>+</mo><msub><mi>c</mi><mi>u</mi></msub>
+<mo>+</mo><msub><mi>G</mi><mi>u</mi></msub><mi>α</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo>
+</math>
+</div>
+<p><math><msub><mi>u</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></math> is the input applied at state <math><mi>x</mi></math>. <math><msub><mi>u</mi><mi>eq</mi></msub></math> is the equilibrium input, and <math><mi>α</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></math> gives the generator coordinates of <math><mi>x</mi></math> in <math><mi>𝒯</mi></math>. The offset <math><msub><mi>c</mi><mi>u</mi></msub></math> and matrix <math><msub><mi>G</mi><mi>u</mi></msub></math> convert those coordinates into a correction and are optimized along with the size of the zonotope. Both methods use this law and differ in how they bound the nonlinear dynamics.</p>
+<figcaption><a href="../../data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=38">AROC Manual, Eq. (21)</a> · feedback law shared by both methods</figcaption>
+</figure>
+<p class="method-sources"><a href="../../data/archive/manual/Aroc2026Manual.pdf?v=dd390ecb5e25#page=33">AROC Manual §4</a> · <a href="https://doi.org/10.23919/ACC.2017.7963126">Subpaving (El-Guindy et al., 2017)</a> · <a href="https://doi.org/10.1109/LCSYS.2020.3002476">Fixed linear sets (Gruber and Althoff, 2021)</a> · <a href="https://doi.org/10.1109/TAC.2025.3583624">Implicit linear sets (Kulmburg et al., 2025)</a> · <a href="https://doi.org/10.1109/TAC.2023.3275305">Linearization (Schäfer et al., 2024)</a> · <a href="https://doi.org/10.23919/ACC60939.2024.10644939">Polynomialization (Schäfer and Althoff, 2024)</a></p>
+</section>
+<section aria-labelledby="example-title" class="method-example" id="animation">
+<h2 id="example-title">Double-integrator example</h2>
+<p>The MATLAB example also computes implicit zonotopic and ellipsoidal regions. The animation uses the fixed region.</p>
+<div class="example-content"><div class="example-visual"><div class="example-visual-pin"><h3 class="example-visual-heading">Animation</h3><div class="result-animation example-player" data-animation-note="animation-note-animation" data-autoplay="true" data-source="../../data/animations/example_termReg_linSys_doubleIntegrator.json?v=7819b2701847"><img alt="Fixed zonotopic terminal region, target set, and ten simulated double-integrator trajectories" loading="lazy" src="../../data/animations/example_termReg_linSys_doubleIntegrator-poster.svg?v=82f226f3d579"/><div class="animation-legend animation-poster-legend"><span><i aria-hidden="true" style="background:rgba(67,129,75,.2);box-shadow:inset 0 0 0 .5px #43814b"></i>Terminal region</span><span><i aria-hidden="true" style="background:rgba(36,90,154,.12);box-shadow:inset 0 0 0 .5px #245a9a"></i>Target set</span><span><i aria-hidden="true" style="background:#c65729"></i>Simulated trajectories</span></div></div>
+<p class="example-animation-note" id="animation-note-animation"><strong>In the animation.</strong> The green outline is the fixed zonotopic terminal region and the blue outline is its invariant target. Hollow circles mark where the ten simulated trajectories start. At 1 s, all ten end in the blue set.</p></div>
+</div><div class="example-code"><div class="example-code-header"><div class="example-code-toolbar"><h3>MATLAB code</h3><div class="example-code-actions"><button class="btn btn-sm btn-outline-secondary copy-matlab-code" hidden="" type="button">Copy code</button><button aria-controls="matlab-code-animation" aria-expanded="false" class="btn btn-sm btn-outline-secondary expand-matlab-code" hidden="" type="button">Expand code</button><p class="example-source"><a download="example_termReg_linSys_doubleIntegrator.m" href="../../data/results/full-suite/example_termReg_linSys_doubleIntegrator/source.m?v=8788b8b6ad84">Download .m</a></p></div></div><span class="copy-status" role="status"></span></div><pre aria-label="MATLAB source code" id="matlab-code-animation" tabindex="0"><code><span class="matlab-line" data-line="1"><span class="matlab-comment">% This script demonstrates how to compute a terminal region for the</span></span>
+<span class="matlab-line" data-line="2"><span class="matlab-comment">% random double integrator benchmark using the linSys method</span></span>
+<span class="matlab-line" data-line="3"></span>
+<span class="matlab-line" data-line="4"><span class="matlab-builtin">clear</span>;</span>
+<span class="matlab-line" data-line="5">yalmip(<span class="matlab-string">'clear'</span>);</span>
+<span class="matlab-line" data-line="6"></span>
+<span class="matlab-line" data-line="7"><span class="matlab-builtin">rng</span>(<span class="matlab-number">123456</span>);</span>
+<span class="matlab-line" data-line="8"></span>
+<span class="matlab-line" data-line="9">N =&#32;<span class="matlab-number">10</span>;</span>
+<span class="matlab-line" data-line="10">Nsimulation =&#32;<span class="matlab-number">10</span>;</span>
+<span class="matlab-line" data-line="11">tol_verification =&#32;<span class="matlab-number">1e-2</span>;</span>
+<span class="matlab-line" data-line="12"></span>
+<span class="matlab-line" data-line="13"><span class="matlab-comment">% load system parameter</span></span>
+<span class="matlab-line" data-line="14">benchmark =&#32;<span class="matlab-string">'doubleIntegrator'</span>;</span>
+<span class="matlab-line" data-line="15"></span>
+<span class="matlab-line" data-line="16">Param = param_doubleIntegrator();</span>
+<span class="matlab-line" data-line="17"></span>
+<span class="matlab-line" data-line="18">nx =&#32;<span class="matlab-number">2</span>;&#32;<span class="matlab-comment">% state dimension</span></span>
+<span class="matlab-line" data-line="19"></span>
+<span class="matlab-line" data-line="20"><span class="matlab-comment">% set of state constraints</span></span>
+<span class="matlab-line" data-line="21">xWidth =&#32;<span class="matlab-builtin">ones</span>(nx,&#32;<span class="matlab-number">1</span>);</span>
+<span class="matlab-line" data-line="22">Param.X =&#32;<span class="matlab-builtin">diag</span>([<span class="matlab-number">10</span>&#32;<span class="matlab-number">4</span>])*interval(-xWidth, xWidth);</span>
+<span class="matlab-line" data-line="23"></span>
+<span class="matlab-line" data-line="24"><span class="matlab-comment">% Options</span></span>
+<span class="matlab-line" data-line="25"><span class="matlab-comment">% general options</span></span>
+<span class="matlab-line" data-line="26">Opts.N = N;</span>
+<span class="matlab-line" data-line="27">Opts.timeStep =&#32;<span class="matlab-number">0.1</span>;</span>
+<span class="matlab-line" data-line="28"></span>
+<span class="matlab-line" data-line="29"><span class="matlab-comment">% initial set</span></span>
+<span class="matlab-line" data-line="30">Opts.method =&#32;<span class="matlab-string">'spherical'</span>;</span>
+<span class="matlab-line" data-line="31">Opts.nGenerators =&#32;<span class="matlab-number">20</span>;</span>
+<span class="matlab-line" data-line="32"></span>
+<span class="matlab-line" data-line="33">Opts.taylorOrder =&#32;<span class="matlab-number">5</span>;</span>
+<span class="matlab-line" data-line="34"></span>
+<span class="matlab-line" data-line="35">algorithm =&#32;<span class="matlab-string">'linSys'</span>;</span>
+<span class="matlab-line" data-line="36">Opts.terminalRegionType =&#32;<span class="matlab-string">'implicit'</span>;</span>
+<span class="matlab-line" data-line="37"></span>
+<span class="matlab-line" data-line="38">Opts.terminalRegionSet =&#32;<span class="matlab-string">'ellipsoid'</span>;</span>
+<span class="matlab-line" data-line="39">t_ell_implicit =&#32;<span class="matlab-builtin">tic</span>;</span>
+<span class="matlab-line" data-line="40">T_ell_implicit = computeTerminalRegion(benchmark, algorithm, Param, Opts);</span>
+<span class="matlab-line" data-line="41">t_ell_implicit =&#32;<span class="matlab-builtin">toc</span>(t_ell_implicit);</span>
+<span class="matlab-line" data-line="42"><span class="matlab-builtin">disp</span>(<span class="matlab-string">"Time elapsed for linSys with ellipsoids using the implicit method: "</span> +&#32;<span class="matlab-builtin">num2str</span>(t_ell_implicit))</span>
+<span class="matlab-line" data-line="43"></span>
+<span class="matlab-line" data-line="44">Opts.terminalRegionSet =&#32;<span class="matlab-string">'zonotope'</span>;</span>
+<span class="matlab-line" data-line="45">t_zono_implicit =&#32;<span class="matlab-builtin">tic</span>;</span>
+<span class="matlab-line" data-line="46">T_zono_implicit = computeTerminalRegion(benchmark, algorithm, Param, Opts);</span>
+<span class="matlab-line" data-line="47">t_zono_implicit =&#32;<span class="matlab-builtin">toc</span>(t_zono_implicit);</span>
+<span class="matlab-line" data-line="48"><span class="matlab-builtin">disp</span>(<span class="matlab-string">"Time elapsed for linSys with zonotopes using the implicit method: "</span> +&#32;<span class="matlab-builtin">num2str</span>(t_zono_implicit))</span>
+<span class="matlab-line" data-line="49"></span>
+<span class="matlab-line" data-line="50"><span class="matlab-comment">% Comparison with zonoLinSys</span></span>
+<span class="matlab-line" data-line="51">Opts.Tdomain = Param.X;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% seach domain</span></span>
+<span class="matlab-line" data-line="52"></span>
+<span class="matlab-line" data-line="53">Opts.terminalRegionType =&#32;<span class="matlab-string">'fixed'</span>;</span>
+<span class="matlab-line" data-line="54"></span>
+<span class="matlab-line" data-line="55"><span class="matlab-comment">% compute terminal region</span></span>
+<span class="matlab-line" data-line="56">t_zono_fixed =&#32;<span class="matlab-builtin">tic</span>;</span>
+<span class="matlab-line" data-line="57">T_zono_fixed = computeTerminalRegion(<span class="matlab-string">'doubleIntegrator'</span>, algorithm, Param, Opts);</span>
+<span class="matlab-line" data-line="58">t_zono_fixed =&#32;<span class="matlab-builtin">toc</span>(t_zono_fixed);</span>
+<span class="matlab-line" data-line="59"><span class="matlab-builtin">disp</span>(<span class="matlab-string">"Time elapsed for linSys with zonotopes using the fixed method: "</span> +&#32;<span class="matlab-builtin">num2str</span>(t_zono_fixed))</span>
+<span class="matlab-line" data-line="60"></span>
+<span class="matlab-line" data-line="61"><span class="matlab-builtin">figure</span>; hold&#32;<span class="matlab-string">on</span>;</span>
+<span class="matlab-line" data-line="62"></span>
+<span class="matlab-line" data-line="63">pX =&#32;<span class="matlab-builtin">plot</span>(Param.X,[<span class="matlab-number">1</span>&#32;<span class="matlab-number">2</span>],<span class="matlab-string">'k'</span>,<span class="matlab-string">'DisplayName'</span>,<span class="matlab-string">'State Constraints'</span>);</span>
+<span class="matlab-line" data-line="64"></span>
+<span class="matlab-line" data-line="65">pell_implicit =&#32;<span class="matlab-builtin">plot</span>(T_ell_implicit.set,[<span class="matlab-number">1</span>&#32;<span class="matlab-number">2</span>],<span class="matlab-string">'b-'</span>,<span class="matlab-string">'DisplayName'</span>,<span class="matlab-string">'linSys - implicit - Ellipsoid'</span>);</span>
+<span class="matlab-line" data-line="66">pzono_implicit =&#32;<span class="matlab-builtin">plot</span>(T_zono_implicit.set,[<span class="matlab-number">1</span>&#32;<span class="matlab-number">2</span>],<span class="matlab-string">'r-'</span>,<span class="matlab-string">'DisplayName'</span>,<span class="matlab-string">'linSys - implicit - Zonotope'</span>);</span>
+<span class="matlab-line" data-line="67"></span>
+<span class="matlab-line" data-line="68">pzonoLinSys =&#32;<span class="matlab-builtin">plot</span>(T_zono_fixed.set, [<span class="matlab-number">1</span>&#32;<span class="matlab-number">2</span>],&#32;<span class="matlab-string">'g'</span>,&#32;<span class="matlab-string">'DisplayName'</span>,<span class="matlab-string">'linSys - fixed - Zonotope'</span>);</span>
+<span class="matlab-line" data-line="69"></span>
+<span class="matlab-line" data-line="70"><span class="matlab-builtin">legend</span>([pX pzonoLinSys pell_implicit pzono_implicit])</span>
+<span class="matlab-line" data-line="71"></span>
+<span class="matlab-line" data-line="72"><span class="matlab-comment">% Create simulations</span></span>
+<span class="matlab-line" data-line="73">t_simulations_ell_implicit =&#32;<span class="matlab-builtin">tic</span>;</span>
+<span class="matlab-line" data-line="74">simulations_ell_implicit = T_ell_implicit.simulateRandom(Nsimulation,&#32;<span class="matlab-string">'extreme'</span>);</span>
+<span class="matlab-line" data-line="75">t_simulations_ell_implicit =&#32;<span class="matlab-builtin">toc</span>(t_simulations_ell_implicit);</span>
+<span class="matlab-line" data-line="76">t_simulations_zono_implicit =&#32;<span class="matlab-builtin">tic</span>;</span>
+<span class="matlab-line" data-line="77">simulations_zono_implicit = T_zono_implicit.simulateRandom(Nsimulation,&#32;<span class="matlab-string">'extreme'</span>);</span>
+<span class="matlab-line" data-line="78">t_simulations_zono_implicit =&#32;<span class="matlab-builtin">toc</span>(t_simulations_zono_implicit);</span>
+<span class="matlab-line" data-line="79"></span>
+<span class="matlab-line" data-line="80">t_simulations_zono_fixed =&#32;<span class="matlab-builtin">tic</span>;</span>
+<span class="matlab-line" data-line="81">simulations_zono_fixed = T_zono_fixed.simulateRandom(Nsimulation,&#32;<span class="matlab-string">'extreme'</span>);</span>
+<span class="matlab-line" data-line="82">t_simulations_zono_fixed =&#32;<span class="matlab-builtin">toc</span>(t_simulations_zono_fixed);</span>
+<span class="matlab-line" data-line="83"></span>
+<span class="matlab-line" data-line="84"><span class="matlab-comment">% Check that all trajectories are correct</span></span>
+<span class="matlab-line" data-line="85"></span>
+<span class="matlab-line" data-line="86"><span class="matlab-builtin">disp</span>(<span class="matlab-string">"Ellipsoid Implicit Verification..."</span>)</span>
+<span class="matlab-line" data-line="87">T_ell_implicit.verifyTrajectory(simulations_ell_implicit,tol_verification);</span>
+<span class="matlab-line" data-line="88"><span class="matlab-builtin">disp</span>(<span class="matlab-string">"Zonotope Implicit Verification..."</span>)</span>
+<span class="matlab-line" data-line="89">T_zono_implicit.verifyTrajectory(simulations_zono_implicit,tol_verification);</span>
+<span class="matlab-line" data-line="90"></span>
+<span class="matlab-line" data-line="91"><span class="matlab-builtin">disp</span>(<span class="matlab-string">"Zonotope Fixed Verification..."</span>)</span>
+<span class="matlab-line" data-line="92">T_zono_fixed.verifyTrajectory(simulations_zono_fixed,tol_verification);</span></code></pre></div></div></section>
+<section aria-labelledby="cart-comparison-title" class="method-example" id="cart-comparison">
+<h2 id="cart-comparison-title">Cart terminal region comparison</h2>
+<div class="example-content"><div class="example-visual"><div class="example-visual-pin"><h3 class="example-visual-heading">Animation</h3><div class="result-animation example-player" data-animation-note="animation-note-cart-comparison" data-autoplay="true" data-source="../../data/animations/example_termReg_nonlinSysOpt_SD_cart.json?v=85b53f28775a">
+<img alt="Cart terminal regions from linearization and polynomialization" loading="lazy" src="../../data/animations/example_termReg_nonlinSysOpt_SD_cart-poster.svg?v=43cfc5eb55c2"/>
+<div class="animation-legend animation-poster-legend"><span><i aria-hidden="true" style="background:rgba(0,0,255,.2);box-shadow:inset 0 0 0 .5px #0000ff"></i>Linearization-based Approach</span><span><i aria-hidden="true" style="background:rgba(255,0,0,.2);box-shadow:inset 0 0 0 .5px #ff0000"></i>Polynomialization-based Approach</span></div></div>
+<p class="example-animation-note" id="animation-note-cart-comparison"><strong>In the animation.</strong> The first frame shows the linearization-based terminal region. The second overlays a zonotopic enclosure of the projected polynomialization-based region for the same sampled-data cart.</p></div>
+</div><div class="example-code"><div class="example-code-header"><div class="example-code-toolbar"><h3>MATLAB code</h3><div class="example-code-actions"><button class="btn btn-sm btn-outline-secondary copy-matlab-code" hidden="" type="button">Copy code</button><button aria-controls="matlab-code-cart-comparison" aria-expanded="false" class="btn btn-sm btn-outline-secondary expand-matlab-code" hidden="" type="button">Expand code</button><p class="example-source"><a download="example_termReg_nonlinSysOpt_SD_cart.m" href="../../data/results/full-suite/example_termReg_nonlinSysOpt_SD_cart/source.m?v=3fcf844c1288">Download .m</a></p></div></div><span class="copy-status" role="status"></span></div><pre aria-label="MATLAB source code" id="matlab-code-cart-comparison" tabindex="0"><code><span class="matlab-line" data-line="1"><span class="matlab-comment">% Comparison of the linearization-based and the polynomialization-based&#32;</span></span>
+<span class="matlab-line" data-line="2"><span class="matlab-comment">% algorithm for computing terminal regions of nonlinear sampled-data systems.</span></span>
+<span class="matlab-line" data-line="3"></span>
+<span class="matlab-line" data-line="4"><span class="matlab-builtin">clear</span> Param Opts</span>
+<span class="matlab-line" data-line="5"></span>
+<span class="matlab-line" data-line="6">benchmark =&#32;<span class="matlab-string">'cart'</span>;</span>
+<span class="matlab-line" data-line="7"></span>
+<span class="matlab-line" data-line="8"><span class="matlab-comment">% load parameters</span></span>
+<span class="matlab-line" data-line="9">Param = param_cart();</span>
+<span class="matlab-line" data-line="10"></span>
+<span class="matlab-line" data-line="11"><span class="matlab-comment">% algorithm settings</span></span>
+<span class="matlab-line" data-line="12"><span class="matlab-comment">% ... terminal region</span></span>
+<span class="matlab-line" data-line="13">Opts.timeStep =&#32;<span class="matlab-number">0.1</span>;</span>
+<span class="matlab-line" data-line="14">Opts.xEq =&#32;<span class="matlab-builtin">zeros</span>(<span class="matlab-number">2</span>,<span class="matlab-number">1</span>);</span>
+<span class="matlab-line" data-line="15">Opts.uEq =&#32;<span class="matlab-number">0</span>;</span>
+<span class="matlab-line" data-line="16">Opts.termRegOrder =&#32;<span class="matlab-number">5</span>;</span>
+<span class="matlab-line" data-line="17">Opts.sysType = termRegSysType.SD;</span>
+<span class="matlab-line" data-line="18"><span class="matlab-comment">% ... initial guess weights</span></span>
+<span class="matlab-line" data-line="19">Opts.initialGuess.weights.RiccatiEq =&#32;<span class="matlab-number">0.0</span>;</span>
+<span class="matlab-line" data-line="20">Opts.initialGuess.weights.minRCI =&#32;<span class="matlab-number">1.0</span>;</span>
+<span class="matlab-line" data-line="21">Opts.initialGuess.weights.minRPI =&#32;<span class="matlab-number">0.0</span>;</span>
+<span class="matlab-line" data-line="22"></span>
+<span class="matlab-line" data-line="23"><span class="matlab-comment">%% linearization-based approach</span></span>
+<span class="matlab-line" data-line="24">Opts.nonlinSysTermRegAlg =&#32;<span class="matlab-string">'lin'</span>;</span>
+<span class="matlab-line" data-line="25"><span class="matlab-comment">% compute terminal region</span></span>
+<span class="matlab-line" data-line="26">terminalRegionLin = computeTerminalRegion(&#32;<span class="matlab-keyword">...</span></span>
+<span class="matlab-line" data-line="27">    benchmark,<span class="matlab-string">'nonlinSysOpt'</span>,Param,Opts);</span>
+<span class="matlab-line" data-line="28"></span>
+<span class="matlab-line" data-line="29"><span class="matlab-comment">%% polynomialization-based approach</span></span>
+<span class="matlab-line" data-line="30">Opts.nonlinSysTermRegAlg =&#32;<span class="matlab-string">'poly'</span>;</span>
+<span class="matlab-line" data-line="31"></span>
+<span class="matlab-line" data-line="32"><span class="matlab-comment">% compute terminal region</span></span>
+<span class="matlab-line" data-line="33">terminalRegionPoly = computeTerminalRegion(&#32;<span class="matlab-keyword">...</span></span>
+<span class="matlab-line" data-line="34">    benchmark,<span class="matlab-string">'nonlinSysOpt'</span>,Param,Opts);</span>
+<span class="matlab-line" data-line="35"></span>
+<span class="matlab-line" data-line="36"><span class="matlab-comment">% visualization</span></span>
+<span class="matlab-line" data-line="37"><span class="matlab-builtin">figure</span>; hold&#32;<span class="matlab-string">on</span>; box&#32;<span class="matlab-string">on</span>;</span>
+<span class="matlab-line" data-line="38"><span class="matlab-builtin">plot</span>(terminalRegionLin.set,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'b'</span>);</span>
+<span class="matlab-line" data-line="39"><span class="matlab-builtin">plot</span>(terminalRegionPoly.set,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'r'</span>);</span>
+<span class="matlab-line" data-line="40"><span class="matlab-builtin">legend</span>({<span class="matlab-string">'Linearization-based Approach'</span>,&#32;<span class="matlab-string">'Polynomialization-based Approach'</span>})</span>
+<span class="matlab-line" data-line="41"><span class="matlab-builtin">xlabel</span>(<span class="matlab-string">'x_1'</span>);&#32;<span class="matlab-builtin">ylabel</span>(<span class="matlab-string">'x_2'</span>);</span>
+</code></pre></div></div>
+</section>
+<section aria-labelledby="discrete-time-cart-title" class="method-example" id="discrete-time-cart">
+<h2 id="discrete-time-cart-title">Discrete-time cart</h2>
+<div class="example-content"><div class="example-visual"><div class="example-visual-pin"><h3 class="example-visual-heading">Animation</h3><div class="result-animation example-player" data-animation-note="animation-note-discrete-time-cart" data-autoplay="true" data-source="../../data/animations/example_termReg_nonlinSysLinApproach_DT_cart.json?v=53d6e8414ca3">
+<img alt="Terminal region and trajectories for the discrete-time cart model" loading="lazy" src="../../data/animations/example_termReg_nonlinSysLinApproach_DT_cart-poster.svg?v=28e355ad085c"/>
+<div class="animation-legend animation-poster-legend"><span><i aria-hidden="true" style="background:rgba(0,0,255,.2);box-shadow:inset 0 0 0 .5px #0000ff"></i>Terminal region</span><span><i aria-hidden="true" style="background:#000000"></i>Simulated trajectories</span></div></div>
+<p class="example-animation-note" id="animation-note-discrete-time-cart"><strong>In the animation.</strong> The green region is computed by the linearization method for a nonlinear cart model updated in discrete steps. The orange curves show simulations from states in that region.</p></div>
+</div><div class="example-code"><div class="example-code-header"><div class="example-code-toolbar"><h3>MATLAB code</h3><div class="example-code-actions"><button class="btn btn-sm btn-outline-secondary copy-matlab-code" hidden="" type="button">Copy code</button><button aria-controls="matlab-code-discrete-time-cart" aria-expanded="false" class="btn btn-sm btn-outline-secondary expand-matlab-code" hidden="" type="button">Expand code</button><p class="example-source"><a download="example_termReg_nonlinSysLinApproach_DT_cart.m" href="../../data/results/full-suite/example_termReg_nonlinSysLinApproach_DT_cart/source.m?v=2e0e4f7bc693">Download .m</a></p></div></div><span class="copy-status" role="status"></span></div><pre aria-label="MATLAB source code" id="matlab-code-discrete-time-cart" tabindex="0"><code><span class="matlab-line" data-line="1"><span class="matlab-comment">% This example demonstrates the linearization-based approach for computing&#32;</span></span>
+<span class="matlab-line" data-line="2"><span class="matlab-comment">% terminal regions of nonlinear discrete-time systems for the cart benchmark.</span></span>
+<span class="matlab-line" data-line="3"></span>
+<span class="matlab-line" data-line="4"><span class="matlab-builtin">clear</span> Param Opts</span>
+<span class="matlab-line" data-line="5"></span>
+<span class="matlab-line" data-line="6">benchmark =&#32;<span class="matlab-string">'cart'</span>;</span>
+<span class="matlab-line" data-line="7"></span>
+<span class="matlab-line" data-line="8"><span class="matlab-comment">% load parameters</span></span>
+<span class="matlab-line" data-line="9">Param = param_cart();</span>
+<span class="matlab-line" data-line="10"></span>
+<span class="matlab-line" data-line="11"><span class="matlab-comment">% algorithm settings: successive convexification for discrete-time systems</span></span>
+<span class="matlab-line" data-line="12">Opts.nonlinSysTermRegAlg =&#32;<span class="matlab-string">'lin'</span>;</span>
+<span class="matlab-line" data-line="13">Opts.sysType = termRegSysType.DT;</span>
+<span class="matlab-line" data-line="14">Opts.integrator = discretizeDynamics.RK2;</span>
+<span class="matlab-line" data-line="15">Opts.timeStep =&#32;<span class="matlab-number">0.1</span>;</span>
+<span class="matlab-line" data-line="16">Opts.xEq =&#32;<span class="matlab-builtin">zeros</span>(<span class="matlab-number">2</span>,<span class="matlab-number">1</span>);</span>
+<span class="matlab-line" data-line="17">Opts.uEq =&#32;<span class="matlab-number">0</span>;</span>
+<span class="matlab-line" data-line="18">Opts.termRegOrder =&#32;<span class="matlab-number">5</span>;</span>
+<span class="matlab-line" data-line="19"></span>
+<span class="matlab-line" data-line="20"><span class="matlab-comment">% compute terminal region</span></span>
+<span class="matlab-line" data-line="21">terminalRegion = computeTerminalRegion(&#32;<span class="matlab-keyword">...</span></span>
+<span class="matlab-line" data-line="22">    benchmark,<span class="matlab-string">'nonlinSysOpt'</span>,Param,Opts);</span>
+<span class="matlab-line" data-line="23"></span>
+<span class="matlab-line" data-line="24"><span class="matlab-comment">% simulate terminal region controller</span></span>
+<span class="matlab-line" data-line="25">tFinal =&#32;<span class="matlab-number">10.0</span>;</span>
+<span class="matlab-line" data-line="26">res = simulateRandom(terminalRegion,tFinal);</span>
+<span class="matlab-line" data-line="27"></span>
+<span class="matlab-line" data-line="28"><span class="matlab-comment">% visualization</span></span>
+<span class="matlab-line" data-line="29"><span class="matlab-builtin">figure</span>; hold&#32;<span class="matlab-string">on</span>; box&#32;<span class="matlab-string">on</span>;</span>
+<span class="matlab-line" data-line="30">plotSimulation(res,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'k'</span>);</span>
+<span class="matlab-line" data-line="31"><span class="matlab-builtin">plot</span>(terminalRegion.set,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'b'</span>);</span>
+<span class="matlab-line" data-line="32"><span class="matlab-builtin">xlabel</span>(<span class="matlab-string">'x_1'</span>);&#32;<span class="matlab-builtin">ylabel</span>(<span class="matlab-string">'x_2'</span>);</span>
+</code></pre></div></div>
+</section>
+<section aria-labelledby="robot-arm-title" class="method-example" id="robot-arm">
+<h2 id="robot-arm-title">Robot arm</h2>
+<div class="example-content"><div class="example-visual"><div class="example-visual-pin"><h3 class="example-visual-heading">Animation</h3><div class="result-animation example-player" data-animation-note="animation-note-robot-arm" data-autoplay="true" data-source="../../data/animations/example_termReg_nonlinSysLinApproach_SD_robotArm.json?v=93734c1eb7f3">
+<img alt="Projected robot arm terminal region in first joint angle and angular velocity" loading="lazy" src="../../data/animations/example_termReg_nonlinSysLinApproach_SD_robotArm-poster.svg?v=84defa4335f7"/>
+<div class="animation-legend animation-poster-legend"><span><i aria-hidden="true" style="background:rgba(0,114,189,.2);box-shadow:inset 0 0 0 .5px #0072bd"></i>Terminal region</span><span><i aria-hidden="true" style="background:#000000"></i>Simulated trajectories</span></div></div>
+<p class="example-animation-note" id="animation-note-robot-arm"><strong>In the animation.</strong> The green set shows the linearization-based terminal region projected onto the first joint’s angle and angular velocity. The orange curves show those two coordinates for the simulated motions.</p></div>
+</div><div class="example-code"><div class="example-code-header"><div class="example-code-toolbar"><h3>MATLAB code</h3><div class="example-code-actions"><button class="btn btn-sm btn-outline-secondary copy-matlab-code" hidden="" type="button">Copy code</button><button aria-controls="matlab-code-robot-arm" aria-expanded="false" class="btn btn-sm btn-outline-secondary expand-matlab-code" hidden="" type="button">Expand code</button><p class="example-source"><a download="example_termReg_nonlinSysLinApproach_SD_robotArm.m" href="../../data/results/full-suite/example_termReg_nonlinSysLinApproach_SD_robotArm/source.m?v=5039ab7c2454">Download .m</a></p></div></div><span class="copy-status" role="status"></span></div><pre aria-label="MATLAB source code" id="matlab-code-robot-arm" tabindex="0"><code><span class="matlab-line" data-line="1"><span class="matlab-comment">% This example demonstrates linearization-based approach for computing&#32;</span></span>
+<span class="matlab-line" data-line="2"><span class="matlab-comment">% terminal regions of nonlinear sampled-data systems for the robot arm benchmark.</span></span>
+<span class="matlab-line" data-line="3"></span>
+<span class="matlab-line" data-line="4"><span class="matlab-builtin">clear</span> Param Opts</span>
+<span class="matlab-line" data-line="5"></span>
+<span class="matlab-line" data-line="6">benchmark =&#32;<span class="matlab-string">'robotArm'</span>;</span>
+<span class="matlab-line" data-line="7"></span>
+<span class="matlab-line" data-line="8"><span class="matlab-comment">% load parameters</span></span>
+<span class="matlab-line" data-line="9">Param = param_robotArm();</span>
+<span class="matlab-line" data-line="10"></span>
+<span class="matlab-line" data-line="11"><span class="matlab-comment">% algorithm settings</span></span>
+<span class="matlab-line" data-line="12">Opts.nonlinSysTermRegAlg =&#32;<span class="matlab-string">'lin'</span>;</span>
+<span class="matlab-line" data-line="13">Opts.sysType = termRegSysType.SD;&#32;</span>
+<span class="matlab-line" data-line="14">Opts.timeStep =&#32;<span class="matlab-number">0.1</span>;</span>
+<span class="matlab-line" data-line="15">Opts.xEq = [<span class="matlab-builtin">pi</span>/<span class="matlab-number">2</span>;<span class="matlab-number">0</span>;<span class="matlab-number">0</span>;<span class="matlab-number">0</span>];&#32;</span>
+<span class="matlab-line" data-line="16">Opts.uEq =&#32;<span class="matlab-builtin">zeros</span>(Param.U.dim,<span class="matlab-number">1</span>);&#32;</span>
+<span class="matlab-line" data-line="17">Opts.termRegOrder =&#32;<span class="matlab-number">5</span>;</span>
+<span class="matlab-line" data-line="18"></span>
+<span class="matlab-line" data-line="19"><span class="matlab-comment">% compute terminal region</span></span>
+<span class="matlab-line" data-line="20">terminalRegion = computeTerminalRegion(&#32;<span class="matlab-keyword">...</span></span>
+<span class="matlab-line" data-line="21">    benchmark,<span class="matlab-string">'nonlinSysOpt'</span>,Param,Opts);</span>
+<span class="matlab-line" data-line="22"></span>
+<span class="matlab-line" data-line="23"><span class="matlab-comment">% simulate terminal region controller</span></span>
+<span class="matlab-line" data-line="24">tFinal =&#32;<span class="matlab-number">10.0</span>;</span>
+<span class="matlab-line" data-line="25">res = simulateRandom(terminalRegion,tFinal);</span>
+<span class="matlab-line" data-line="26"></span>
+<span class="matlab-line" data-line="27"><span class="matlab-comment">% visualization</span></span>
+<span class="matlab-line" data-line="28"><span class="matlab-builtin">tiledlayout</span>(<span class="matlab-number">2</span>,<span class="matlab-number">1</span>)</span>
+<span class="matlab-line" data-line="29"></span>
+<span class="matlab-line" data-line="30"><span class="matlab-builtin">nexttile</span>; hold&#32;<span class="matlab-string">on</span>; box&#32;<span class="matlab-string">on</span>;</span>
+<span class="matlab-line" data-line="31"><span class="matlab-builtin">plot</span>(terminalRegion.set,[<span class="matlab-number">1</span>,<span class="matlab-number">3</span>])</span>
+<span class="matlab-line" data-line="32">plotSimulation(res,[<span class="matlab-number">1</span>,<span class="matlab-number">3</span>],<span class="matlab-string">'k'</span>);</span>
+<span class="matlab-line" data-line="33"><span class="matlab-builtin">title</span>(<span class="matlab-string">'first joint'</span>)</span>
+<span class="matlab-line" data-line="34"><span class="matlab-builtin">xlabel</span>(<span class="matlab-string">'orientation'</span>)</span>
+<span class="matlab-line" data-line="35"><span class="matlab-builtin">ylabel</span>(<span class="matlab-string">'velocity'</span>)</span>
+<span class="matlab-line" data-line="36"></span>
+<span class="matlab-line" data-line="37"><span class="matlab-builtin">nexttile</span>; hold&#32;<span class="matlab-string">on</span>; box&#32;<span class="matlab-string">on</span>;</span>
+<span class="matlab-line" data-line="38"><span class="matlab-builtin">plot</span>(terminalRegion.set,[<span class="matlab-number">2</span>,<span class="matlab-number">4</span>])</span>
+<span class="matlab-line" data-line="39">plotSimulation(res,[<span class="matlab-number">2</span>,<span class="matlab-number">4</span>],<span class="matlab-string">'k'</span>);</span>
+<span class="matlab-line" data-line="40"><span class="matlab-builtin">title</span>(<span class="matlab-string">'second joint'</span>)</span>
+<span class="matlab-line" data-line="41"><span class="matlab-builtin">xlabel</span>(<span class="matlab-string">'orientation'</span>)</span>
+<span class="matlab-line" data-line="42"><span class="matlab-builtin">ylabel</span>(<span class="matlab-string">'velocity'</span>)</span>
+</code></pre></div></div>
+</section>
+<section aria-labelledby="cart-pole-title" class="method-example" id="cart-pole">
+<h2 id="cart-pole-title">Cart-pole</h2>
+<p>The polynomialization method computes a terminal region for a sampled-data cart-pole model.</p>
+<div class="example-content"><div class="example-visual"><div class="example-visual-pin"><h3 class="example-visual-heading">Animation</h3><div class="result-animation example-player" data-animation-note="animation-note-cart-pole" data-autoplay="true" data-source="../../data/animations/example_termReg_nonlinSysPolyApproach_SD_cartpole.json?v=35db0389ee16">
+<img alt="Projected terminal region and trajectories for the cart-pole model" loading="lazy" src="../../data/animations/example_termReg_nonlinSysPolyApproach_SD_cartpole-poster.svg?v=715aa8fc536f"/>
+<div class="animation-legend animation-poster-legend"><span><i aria-hidden="true" style="background:rgba(0,0,255,.2);box-shadow:inset 0 0 0 .5px #0000ff"></i>Terminal region</span><span><i aria-hidden="true" style="background:#000000"></i>Simulated trajectories</span></div></div>
+<p class="example-animation-note" id="animation-note-cart-pole"><strong>In the animation.</strong> The green set is a zonotopic outer approximation of the polynomialization-based terminal region projected onto <math><msub><mi>x</mi><mn>1</mn></msub></math> and <math><msub><mi>x</mi><mn>3</mn></msub></math>. The orange curves show simulated trajectories in those same coordinates.</p></div>
+</div><div class="example-code"><div class="example-code-header"><div class="example-code-toolbar"><h3>MATLAB code</h3><div class="example-code-actions"><button class="btn btn-sm btn-outline-secondary copy-matlab-code" hidden="" type="button">Copy code</button><button aria-controls="matlab-code-cart-pole" aria-expanded="false" class="btn btn-sm btn-outline-secondary expand-matlab-code" hidden="" type="button">Expand code</button><p class="example-source"><a download="example_termReg_nonlinSysPolyApproach_SD_cartpole.m" href="../../data/results/full-suite/example_termReg_nonlinSysPolyApproach_SD_cartpole/source.m?v=cc15ecbe4436">Download .m</a></p></div></div><span class="copy-status" role="status"></span></div><pre aria-label="MATLAB source code" id="matlab-code-cart-pole" tabindex="0"><code><span class="matlab-line" data-line="1"><span class="matlab-comment">% This example demonstrates the polynomialization-based algorithm for</span></span>
+<span class="matlab-line" data-line="2"><span class="matlab-comment">% computing terminal regions of nonlinear sampled-data sytems for the</span></span>
+<span class="matlab-line" data-line="3"><span class="matlab-comment">% cartpole benchmark.</span></span>
+<span class="matlab-line" data-line="4"></span>
+<span class="matlab-line" data-line="5"><span class="matlab-builtin">clear</span> Param Opts</span>
+<span class="matlab-line" data-line="6"></span>
+<span class="matlab-line" data-line="7">benchmark =&#32;<span class="matlab-string">'cartpole'</span>;</span>
+<span class="matlab-line" data-line="8"></span>
+<span class="matlab-line" data-line="9"><span class="matlab-comment">% load system parameters</span></span>
+<span class="matlab-line" data-line="10">Param = param_cartpole();</span>
+<span class="matlab-line" data-line="11"></span>
+<span class="matlab-line" data-line="12"><span class="matlab-comment">% algorithm settings</span></span>
+<span class="matlab-line" data-line="13">Opts.timeStep =&#32;<span class="matlab-number">0.1</span>;</span>
+<span class="matlab-line" data-line="14">Opts.xEq =&#32;<span class="matlab-builtin">zeros</span>(Param.X.dim,<span class="matlab-number">1</span>);</span>
+<span class="matlab-line" data-line="15">Opts.uEq =&#32;<span class="matlab-builtin">zeros</span>(Param.U.dim,<span class="matlab-number">1</span>);</span>
+<span class="matlab-line" data-line="16">Opts.termRegOrder =&#32;<span class="matlab-number">5</span>;</span>
+<span class="matlab-line" data-line="17">Opts.nonlinSysTermRegAlg =&#32;<span class="matlab-string">'poly'</span>;</span>
+<span class="matlab-line" data-line="18">Opts.sysType = termRegSysType.SD;</span>
+<span class="matlab-line" data-line="19"><span class="matlab-comment">% ... initial guess weights</span></span>
+<span class="matlab-line" data-line="20">Opts.initialGuess.weights.RiccatiEq =&#32;<span class="matlab-number">0.5</span>;&#32;</span>
+<span class="matlab-line" data-line="21">Opts.initialGuess.weights.minRCI =&#32;<span class="matlab-number">1.0</span>;</span>
+<span class="matlab-line" data-line="22">Opts.initialGuess.weights.minRPI =&#32;<span class="matlab-number">1.0</span>;</span>
+<span class="matlab-line" data-line="23">Opts.initialGuess.weights.bwReachInputs =&#32;<span class="matlab-number">0.5</span>;</span>
+<span class="matlab-line" data-line="24"></span>
+<span class="matlab-line" data-line="25"><span class="matlab-comment">% compute terminal region</span></span>
+<span class="matlab-line" data-line="26">terminalRegion = computeTerminalRegion(&#32;<span class="matlab-keyword">...</span></span>
+<span class="matlab-line" data-line="27">    benchmark,<span class="matlab-string">'nonlinSysOpt'</span>,Param,Opts);</span>
+<span class="matlab-line" data-line="28"></span>
+<span class="matlab-line" data-line="29"><span class="matlab-comment">% simulate terminal region controller</span></span>
+<span class="matlab-line" data-line="30">tFinal =&#32;<span class="matlab-number">10.0</span>;</span>
+<span class="matlab-line" data-line="31">res = simulateRandom(terminalRegion,tFinal);</span>
+<span class="matlab-line" data-line="32"></span>
+<span class="matlab-line" data-line="33"><span class="matlab-comment">% visualization</span></span>
+<span class="matlab-line" data-line="34"><span class="matlab-builtin">tiledlayout</span>(<span class="matlab-number">2</span>,<span class="matlab-number">1</span>)</span>
+<span class="matlab-line" data-line="35"></span>
+<span class="matlab-line" data-line="36"><span class="matlab-builtin">nexttile</span>; hold&#32;<span class="matlab-string">on</span>; box&#32;<span class="matlab-string">on</span>;</span>
+<span class="matlab-line" data-line="37">dim = [<span class="matlab-number">1</span>,<span class="matlab-number">3</span>];</span>
+<span class="matlab-line" data-line="38">plotSimulation(res,dim,<span class="matlab-string">'k'</span>);</span>
+<span class="matlab-line" data-line="39"><span class="matlab-builtin">plot</span>(terminalRegion.set,dim,<span class="matlab-string">'b'</span>);</span>
+<span class="matlab-line" data-line="40"><span class="matlab-builtin">xlabel</span>(<span class="matlab-string">'x_1'</span>);&#32;<span class="matlab-builtin">ylabel</span>(<span class="matlab-string">'x_3'</span>);</span>
+<span class="matlab-line" data-line="41"></span>
+<span class="matlab-line" data-line="42"><span class="matlab-builtin">nexttile</span>; hold&#32;<span class="matlab-string">on</span>; box&#32;<span class="matlab-string">on</span>;</span>
+<span class="matlab-line" data-line="43">dim = [<span class="matlab-number">2</span>,<span class="matlab-number">4</span>];</span>
+<span class="matlab-line" data-line="44">plotSimulation(res,dim,<span class="matlab-string">'k'</span>);</span>
+<span class="matlab-line" data-line="45"><span class="matlab-builtin">plot</span>(terminalRegion.set,dim,<span class="matlab-string">'b'</span>);</span>
+<span class="matlab-line" data-line="46"><span class="matlab-builtin">xlabel</span>(<span class="matlab-string">'x_2'</span>);&#32;<span class="matlab-builtin">ylabel</span>(<span class="matlab-string">'x_4'</span>);</span></code></pre></div></div>
+</section>
+<section aria-labelledby="subpaving-title" class="method-example" id="subpaving">
+<h2 id="subpaving-title">Subpaving</h2>
+<div class="example-content"><div class="example-visual"><div class="example-visual-pin"><h3 class="example-visual-heading">Animation</h3><div class="result-animation example-player" data-animation-note="animation-note-subpaving" data-autoplay="true" data-source="../../data/animations/example_termReg_subpaving_artificialSystem.json?v=0d8075aa19a5">
+<img alt="Terminal region computed by subpaving with trajectories for the nonlinear system" loading="lazy" src="../../data/animations/example_termReg_subpaving_artificialSystem-poster.svg?v=ed91e0423be7"/>
+<div class="animation-legend animation-poster-legend"><span><i aria-hidden="true" style="background:rgba(0,0,255,.2);box-shadow:inset 0 0 0 .5px #0000ff"></i>Terminal region</span><span><i aria-hidden="true" style="background:#000000"></i>Simulated trajectories</span></div></div>
+<p class="example-animation-note" id="animation-note-subpaving"><strong>In the animation.</strong> The green region is the inner polytope computed from the accepted boxes. The orange curves show simulated closed-loop motion from states in that region.</p></div>
+</div><div class="example-code"><div class="example-code-header"><div class="example-code-toolbar"><h3>MATLAB code</h3><div class="example-code-actions"><button class="btn btn-sm btn-outline-secondary copy-matlab-code" hidden="" type="button">Copy code</button><button aria-controls="matlab-code-subpaving" aria-expanded="false" class="btn btn-sm btn-outline-secondary expand-matlab-code" hidden="" type="button">Expand code</button><p class="example-source"><a download="example_termReg_subpaving_artificialSystem.m" href="../../data/results/full-suite/example_termReg_subpaving_artificialSystem/source.m?v=1e1fa9e83a5c">Download .m</a></p></div></div><span class="copy-status" role="status"></span></div><pre aria-label="MATLAB source code" id="matlab-code-subpaving" tabindex="0"><code><span class="matlab-line" data-line="1"><span class="matlab-comment">% This script demonstrate how to compute a terminal region for the</span></span>
+<span class="matlab-line" data-line="2"><span class="matlab-comment">% artificial system benchmark using the subpaving algorithm</span></span>
+<span class="matlab-line" data-line="3"></span>
+<span class="matlab-line" data-line="4"><span class="matlab-comment">% load system parameter</span></span>
+<span class="matlab-line" data-line="5">Param = param_artificialSystem();</span>
+<span class="matlab-line" data-line="6">Param =&#32;<span class="matlab-builtin">rmfield</span>(Param,<span class="matlab-string">'x0'</span>);</span>
+<span class="matlab-line" data-line="7">Param =&#32;<span class="matlab-builtin">rmfield</span>(Param,<span class="matlab-string">'xf'</span>);</span>
+<span class="matlab-line" data-line="8"></span>
+<span class="matlab-line" data-line="9"><span class="matlab-comment">% define algorithm settings</span></span>
+<span class="matlab-line" data-line="10">Opts = [];</span>
+<span class="matlab-line" data-line="11"></span>
+<span class="matlab-line" data-line="12">Opts.Q = [<span class="matlab-number">1</span>&#32;<span class="matlab-number">0</span>;0&#32;<span class="matlab-string">1]</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% state weighting matrix</span></span>
+<span class="matlab-line" data-line="13">Opts.R =&#32;<span class="matlab-number">1</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% input weighting matrix</span></span>
+<span class="matlab-line" data-line="14">Opts.Tdomain = interval([-<span class="matlab-number">3</span>;-<span class="matlab-number">2</span>],[<span class="matlab-number">3</span>;<span class="matlab-number">2</span>]);&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% search domain</span></span>
+<span class="matlab-line" data-line="15">Opts.Tinit = interval([-<span class="matlab-number">0.1</span>;-<span class="matlab-number">0.1</span>],[<span class="matlab-number">0.1</span>;<span class="matlab-number">0.1</span>]);&#32;&#32;&#32;<span class="matlab-comment">% initial guess</span></span>
+<span class="matlab-line" data-line="16">Opts.xEq = [<span class="matlab-number">0</span>;<span class="matlab-number">0</span>];&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% equilibrium point</span></span>
+<span class="matlab-line" data-line="17">Opts.uEq =&#32;<span class="matlab-number">0</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% control inp. eq. point</span></span>
+<span class="matlab-line" data-line="18">Opts.numRef =&#32;<span class="matlab-number">4</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% number of refinements</span></span>
+<span class="matlab-line" data-line="19">Opts.reachSteps =&#32;<span class="matlab-number">100</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% number of reach. steps</span></span>
+<span class="matlab-line" data-line="20">Opts.tMax =&#32;<span class="matlab-number">100</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% final time</span></span>
+<span class="matlab-line" data-line="21">Opts.enlargeFac =&#32;<span class="matlab-number">1.5</span>;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;<span class="matlab-comment">% enlargement of domain</span></span>
+<span class="matlab-line" data-line="22"></span>
+<span class="matlab-line" data-line="23"><span class="matlab-comment">% compute terminal region</span></span>
+<span class="matlab-line" data-line="24"><span class="matlab-builtin">clock</span> =&#32;<span class="matlab-builtin">tic</span>;</span>
+<span class="matlab-line" data-line="25">T = computeTerminalRegion(<span class="matlab-string">'artificialSystem'</span>,<span class="matlab-string">'subpaving'</span>,Param,Opts);</span>
+<span class="matlab-line" data-line="26">tComp =&#32;<span class="matlab-builtin">toc</span>(<span class="matlab-builtin">clock</span>);</span>
+<span class="matlab-line" data-line="27"></span>
+<span class="matlab-line" data-line="28"><span class="matlab-builtin">disp</span>([<span class="matlab-builtin">newline</span>,<span class="matlab-string">'Computation time: '</span>,<span class="matlab-builtin">num2str</span>(tComp),<span class="matlab-string">'s'</span>,&#32;<span class="matlab-builtin">newline</span>]);</span>
+<span class="matlab-line" data-line="29"></span>
+<span class="matlab-line" data-line="30"><span class="matlab-comment">% simulate terminal region controller</span></span>
+<span class="matlab-line" data-line="31">tFinal = Opts.tMax;</span>
+<span class="matlab-line" data-line="32">res = simulateRandom(T,tFinal);</span>
+<span class="matlab-line" data-line="33"></span>
+<span class="matlab-line" data-line="34"><span class="matlab-comment">% visualization</span></span>
+<span class="matlab-line" data-line="35"><span class="matlab-builtin">figure</span>; hold&#32;<span class="matlab-string">on</span>; box&#32;<span class="matlab-string">on</span>;</span>
+<span class="matlab-line" data-line="36"><span class="matlab-keyword">for</span>&#32;<span class="matlab-builtin">i</span> =&#32;<span class="matlab-number">1</span>:<span class="matlab-builtin">length</span>(T.subpaving)</span>
+<span class="matlab-line" data-line="37">&#32;&#32;&#32;<span class="matlab-builtin">plot</span>(T.subpaving{<span class="matlab-builtin">i</span>},[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'r'</span>);&#32;</span>
+<span class="matlab-line" data-line="38"><span class="matlab-keyword">end</span></span>
+<span class="matlab-line" data-line="39"><span class="matlab-builtin">plot</span>(T.set,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'b'</span>);</span>
+<span class="matlab-line" data-line="40"><span class="matlab-builtin">xlabel</span>(<span class="matlab-string">'x_1'</span>);&#32;<span class="matlab-builtin">ylabel</span>(<span class="matlab-string">'x_2'</span>);</span>
+<span class="matlab-line" data-line="41"></span>
+<span class="matlab-line" data-line="42"><span class="matlab-builtin">figure</span>; hold&#32;<span class="matlab-string">on</span>; box&#32;<span class="matlab-string">on</span>;</span>
+<span class="matlab-line" data-line="43"><span class="matlab-builtin">plot</span>(T.set,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'b'</span>);</span>
+<span class="matlab-line" data-line="44">plotSimulation(res,[<span class="matlab-number">1</span>,<span class="matlab-number">2</span>],<span class="matlab-string">'k'</span>);</span>
+<span class="matlab-line" data-line="45"><span class="matlab-builtin">xlabel</span>(<span class="matlab-string">'x_1'</span>);&#32;<span class="matlab-builtin">ylabel</span>(<span class="matlab-string">'x_2'</span>);</span></code></pre></div></div>
+</section>
+<!-- Version Section -->
+<!-- ID for navigation reference -->
+<hr id="versions"/>
+<!-- footer -->
+<footer class="site-footer"><p>AROC · Technische Universität München</p><p>Website by Niklas Kochdumper, Yongkuan Zhang, and Wei-Chi Huang. Original template: <a href="https://web.archive.org/web/20191207092242/https://www.os-templates.com/free-basic-html5-templates/basic-73">OS Templates</a>.</p><a href="https://www.tum.de/en/">Technische Universität München</a><p>If you have any suggestions for improving this website, please feel free to contact <a href="mailto:yongkuan.zhang@tum.de">yongkuan.zhang@tum.de</a>.</p></footer>
+</main>
+<!-- Load Bootstrap at the very end -->
+<script crossorigin="anonymous" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../scripts/site.js?v=7888ab1f75"></script><script defer="" src="../../scripts/result-animation.js?v=def39af0ef"></script></body>
+</html>
